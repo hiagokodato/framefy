@@ -17,7 +17,11 @@ export function ExploreResults({ filters }: ExploreResultsProps) {
       query={query}
       emptyState={
         <SearchEmptyState
-          title="Nenhum filme com esses filtros"
+          title={
+            filters.upcoming
+              ? 'Nenhuma estreia com esses gêneros'
+              : 'Nenhum filme com esses filtros'
+          }
           description="Remova algum filtro ou escolha outros gêneros para ver mais filmes."
         />
       }

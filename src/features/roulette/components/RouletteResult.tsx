@@ -8,6 +8,7 @@ import { MovieDiary } from '@/features/diary/components/MovieDiary'
 import { WatchlistButton } from '@/features/library/components/WatchlistButton'
 import { MovieFacts } from '@/features/movies/components/MovieFacts'
 import { WhereToWatch } from '@/features/streaming/components/WhereToWatch'
+import { TrailerButton } from '@/features/trailer/components/TrailerButton'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
 import { WATCH_REGION } from '@/services/tmdb'
 import type { SavedMovie } from '@/types/saved-movie'
@@ -61,6 +62,7 @@ export function RouletteResult({ movie, ref }: RouletteResultProps) {
             >
               Ver detalhes
             </Link>
+            <TrailerButton movie={movie} />
             <WatchlistButton movie={movie} showLabel />
             <DiaryButton movie={movie} />
           </div>

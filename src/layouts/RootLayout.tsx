@@ -13,7 +13,7 @@ export function RootLayout() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <div className="overflow-x-clip">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-card focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold"
@@ -25,7 +25,7 @@ export function RootLayout() {
 
         <Suspense
           fallback={
-            <div className="flex min-h-[60vh] flex-1 items-center justify-center text-muted">
+            <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center text-muted">
               Carregando…
             </div>
           }
@@ -33,7 +33,7 @@ export function RootLayout() {
           <motion.main
             id="main"
             key={pathname}
-            className="flex flex-1 flex-col"
+            className="flex min-h-[calc(100dvh-4rem)] flex-col"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}

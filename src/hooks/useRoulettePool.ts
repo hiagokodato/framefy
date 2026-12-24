@@ -10,7 +10,9 @@ export function useRoulettePool() {
   const myProviderIds = useMyProvidersStore((state) => state.ids)
   const { maxRuntime, moodId, onlyMine } = useRouletteStore()
 
-  const genreIds = getMoodById(moodId)?.filters.genreIds ?? []
+  const mood = getMoodById(moodId)
+  const genreIds = mood?.filters.genreIds ?? []
+  const excludedGenreIds = mood?.filters.excludedGenreIds ?? []
   const providerIds = onlyMine ? myProviderIds : []
   const hasFilters = maxRuntime !== null || genreIds.length > 0 || providerIds.length > 0
 
@@ -29,7 +31,9 @@ export function useRoulettePool() {
   return {
     movies: watchlist.filter((_, index) => {
       const summary = summaries[index].data
-      return summary && matchesFilters(summary, { maxRuntime, genreIds, providerIds })
+      return (
+        summary && matchesFilters(summary, { maxRuntime, genreIds, excludedGenreIds, providerIds })
+      )
     }),
     total,
     pendingCount: summaries.filter((summary) => summary.isPending).length,

@@ -29,7 +29,10 @@ export function MoviesInfiniteGrid({
   const { data, isLoading, isError, error, refetch } = query
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
   const loadMoreRef = useRef<HTMLDivElement>(null)
-  const movies = useMemo(() => data?.pages.flatMap((page) => page.results) ?? [], [data])
+  const movies = useMemo(() => {
+    const results = data?.pages.flatMap((page) => page.results) ?? []
+    return [...new Map(results.map((movie) => [movie.id, movie])).values()]
+  }, [data])
 
   useInfiniteScrollTrigger({
     targetRef: loadMoreRef,
@@ -57,7 +60,7 @@ export function MoviesInfiniteGrid({
     )
   }
 
-  if (movies.length === 0) return emptyState
+  if (movies.length === 0 && !hasNextPage) return emptyState
 
   return (
     <div>
@@ -65,7 +68,7 @@ export function MoviesInfiniteGrid({
 
       <div className="poster-grid">
         {movies.map((movie, index) => (
-          <MovieCard key={`${movie.id}-${index}`} movie={movie} priority={index < 6} />
+          <MovieCard key={movie.id} movie={movie} priority={index < 6} />
         ))}
         {isFetchingNextPage ? <Skeletons count={6} /> : null}
       </div>

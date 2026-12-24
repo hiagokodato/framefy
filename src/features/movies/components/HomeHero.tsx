@@ -7,6 +7,7 @@ import { WatchlistButton } from '@/features/library/components/WatchlistButton'
 import { HomeHeroSkeleton } from '@/features/movies/components/HomeHeroSkeleton'
 import { MovieBackdrop } from '@/features/movies/components/MovieBackdrop'
 import { MovieFacts } from '@/features/movies/components/MovieFacts'
+import { TrailerButton } from '@/features/trailer/components/TrailerButton'
 import { useMovieGenres } from '@/hooks/useMovieGenres'
 import { cn } from '@/lib/utils'
 import type { Movie } from '@/types/tmdb/movie'
@@ -70,6 +71,7 @@ export function HomeHero({ movies, isLoading }: HomeHeroProps) {
             >
               Ver detalhes
             </Link>
+            <TrailerButton movie={movie} />
             <WatchlistButton movie={movie} showLabel />
           </div>
         </motion.div>

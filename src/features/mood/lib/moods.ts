@@ -22,6 +22,7 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [35, 10751, 16],
+      excludedGenreIds: [18, 27, 53, 80, 9648, 10752],
       minRating: 6,
       sortBy: 'popularity.desc',
     },
@@ -34,7 +35,9 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [99, 10751, 10402],
+      excludedGenreIds: [27, 28, 53, 80, 9648, 10752],
       minRating: 7,
+      minVotes: 1000,
       sortBy: 'vote_average.desc',
     },
   },
@@ -46,6 +49,7 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [28, 12, 53],
+      excludedGenreIds: [10751],
       sortBy: 'popularity.desc',
     },
   },
@@ -57,6 +61,7 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [10749],
+      excludedGenreIds: [27, 28, 53, 80, 10752],
       minRating: 6.5,
       sortBy: 'vote_average.desc',
     },
@@ -69,6 +74,8 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [27, 53, 9648],
+      excludedGenreIds: [16, 35, 10751],
+      minVotes: 50,
       sortBy: 'popularity.desc',
     },
   },
@@ -80,6 +87,7 @@ export const MOODS: MoodDefinition[] = [
     filters: {
       genreMatch: 'any',
       genreIds: [18, 36, 878],
+      excludedGenreIds: [16, 27, 28, 35],
       minRating: 7,
       sortBy: 'vote_average.desc',
     },

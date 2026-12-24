@@ -1,10 +1,19 @@
-import type { DiscoverFilters, DiscoverSortBy } from '@/types/tmdb/discover'
+import {
+  RELEASED_SORT_OPTIONS,
+  UPCOMING_SORT_OPTIONS,
+  type DiscoverFilters,
+  type DiscoverSortBy,
+} from '@/types/tmdb/discover'
 
 export type ExploreFilters = Omit<DiscoverFilters, 'providerIds'> & {
   onlyMine?: boolean
 }
 
-const DEFAULT_SORT: DiscoverSortBy = 'popularity.desc'
+export const DEFAULT_SORT: DiscoverSortBy = 'popularity.desc'
+
+export function getSortOptions(upcoming = false) {
+  return upcoming ? UPCOMING_SORT_OPTIONS : RELEASED_SORT_OPTIONS
+}
 
 export function parseExploreSearchParams(params: URLSearchParams): ExploreFilters {
   const genreIds =
@@ -14,13 +23,18 @@ export function parseExploreSearchParams(params: URLSearchParams): ExploreFilter
       .map((id) => Number(id))
       .filter((id) => Number.isFinite(id) && id > 0) ?? []
 
+  const upcoming = params.get('tab') === 'upcoming'
+  const sortBy =
+    getSortOptions(upcoming).find((option) => option.value === params.get('sort'))?.value ??
+    DEFAULT_SORT
+
+  if (upcoming) return { genreIds, sortBy, upcoming }
+
   const yearRaw = params.get('year')
   const year = yearRaw ? Number(yearRaw) : undefined
 
   const minRatingRaw = params.get('minRating')
   const minRating = minRatingRaw ? Number(minRatingRaw) : undefined
-
-  const sortBy = (params.get('sort') as DiscoverSortBy | null) ?? DEFAULT_SORT
 
   const pageRaw = params.get('page')
   const page = pageRaw ? Number(pageRaw) : 1
@@ -37,6 +51,10 @@ export function parseExploreSearchParams(params: URLSearchParams): ExploreFilter
 
 export function buildExploreSearchParams(filters: ExploreFilters): URLSearchParams {
   const params = new URLSearchParams()
+
+  if (filters.upcoming) {
+    params.set('tab', 'upcoming')
+  }
 
   if (filters.genreIds.length > 0) {
     params.set('genres', filters.genreIds.join(','))

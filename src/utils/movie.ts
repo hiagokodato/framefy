@@ -1,5 +1,6 @@
-import type { MovieVideo } from '@/types/tmdb/video'
 import { parseLocalDate } from '@/utils/date'
+
+const MAX_COUNT = 10_000
 
 export function getReleaseYear(releaseDate: string | undefined): string | null {
   return releaseDate?.slice(0, 4) || null
@@ -23,19 +24,8 @@ export function formatRating(rating: number): string {
 }
 
 export function formatCount(total: number, singular: string, plural: string): string {
+  if (total > MAX_COUNT) return `Mais de 10 mil ${plural}`
   return `${total.toLocaleString('pt-BR')} ${total === 1 ? singular : plural}`
-}
-
-export function getYoutubeTrailerKey(videos: MovieVideo[] | undefined): string | null {
-  if (!videos?.length) return null
-
-  const youtube = videos.filter((v) => v.site === 'YouTube')
-  const trailer =
-    youtube.find((v) => v.type === 'Trailer' && v.official) ??
-    youtube.find((v) => v.type === 'Trailer') ??
-    youtube[0]
-
-  return trailer?.key ?? null
 }
 
 export function formatRuntime(runtime: number | null | undefined): string | null {

@@ -13,12 +13,16 @@ import { CastRow } from '@/features/movies/components/CastRow'
 import { MovieBackdrop } from '@/features/movies/components/MovieBackdrop'
 import { MovieCarouselSection } from '@/features/movies/components/MovieCarouselSection'
 import { MovieFacts } from '@/features/movies/components/MovieFacts'
-import { TrailerPlayer } from '@/features/movies/components/TrailerPlayer'
+import { getUpcomingPremiere } from '@/features/movies/lib/getUpcomingPremiere'
 import { WhereToWatch } from '@/features/streaming/components/WhereToWatch'
+import { TrailerButton } from '@/features/trailer/components/TrailerButton'
+import { TrailerCover } from '@/features/trailer/components/TrailerCover'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
+import { useMovieTrailer } from '@/hooks/useMovieTrailer'
 import { cn } from '@/lib/utils'
 import { TmdbApiError, WATCH_REGION } from '@/services/tmdb'
-import { formatReleaseDate, formatRuntime, getYoutubeTrailerKey } from '@/utils/movie'
+import type { MovieDetailsResponse } from '@/types/tmdb/movie'
+import { formatReleaseDate, formatRuntime } from '@/utils/movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
 import { MovieDetailsSkeleton } from './MovieDetailsSkeleton'
@@ -46,6 +50,22 @@ function BackButton() {
       <ArrowLeft className="size-4" />
       Voltar
     </button>
+  )
+}
+
+function WatchSection({ movie }: { movie: MovieDetailsResponse }) {
+  const { trailer } = useMovieTrailer(movie.id)
+
+  return (
+    <div
+      className={cn(
+        'container-page grid gap-12',
+        trailer && 'lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-16',
+      )}
+    >
+      <WhereToWatch options={movie['watch/providers']?.results[WATCH_REGION]} />
+      {trailer ? <TrailerCover key={trailer.key} movie={movie} video={trailer} /> : null}
+    </div>
   )
 }
 
@@ -80,8 +100,8 @@ export function MovieDetailsPage() {
   }
 
   const poster = getTmdbImageUrl(data.poster_path, 'w500')
-  const trailerKey = getYoutubeTrailerKey(data.videos?.results)
   const cast = data.credits?.cast.slice(0, MAX_CAST) ?? []
+  const premiere = getUpcomingPremiere(data)
 
   return (
     <>
@@ -110,7 +130,7 @@ export function MovieDetailsPage() {
               />
             ) : null}
 
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col">
               <h1
                 className={cn(
                   'display max-w-3xl',
@@ -125,17 +145,20 @@ export function MovieDetailsPage() {
               <MovieFacts
                 rating={data.vote_average}
                 facts={[
-                  formatReleaseDate(data.release_date),
+                  premiere
+                    ? `Estreia em ${formatReleaseDate(premiere)}`
+                    : formatReleaseDate(data.release_date),
                   formatRuntime(data.runtime),
                   data.genres.map((genre) => genre.name).join(', '),
                   STATUS_LABELS[data.status],
                 ]}
                 className="mt-4"
               />
-              <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-fg/85">
+              <p className="order-1 mt-6 max-w-2xl text-pretty leading-relaxed text-fg/85 lg:order-none lg:mt-4">
                 {data.overview || 'Este filme ainda não tem sinopse em português.'}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
+                <TrailerButton movie={data} variant="primary" />
                 <FavoriteButton movie={data} showLabel />
                 <WatchlistButton movie={data} showLabel />
                 <DiaryButton movie={data} />
@@ -148,17 +171,7 @@ export function MovieDetailsPage() {
       <div className="space-y-14 py-12 lg:space-y-20 lg:py-16">
         <MovieDiary movieId={data.id} className="container-page" />
 
-        <div
-          className={cn(
-            'container-page grid gap-12',
-            trailerKey && 'lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-16',
-          )}
-        >
-          <WhereToWatch options={data['watch/providers']?.results[WATCH_REGION]} />
-          {trailerKey ? (
-            <TrailerPlayer key={trailerKey} videoKey={trailerKey} title={data.title} />
-          ) : null}
-        </div>
+        <WatchSection movie={data} />
 
         <div className="container-page">
           <BillingBlock credits={data.credits} />

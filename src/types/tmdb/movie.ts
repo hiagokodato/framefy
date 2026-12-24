@@ -33,6 +33,7 @@ export type MovieDetails = Movie & {
   revenue: number
   homepage: string | null
   imdb_id: string | null
+  origin_country?: string[]
 }
 
 export type MovieSummary = {
@@ -46,9 +47,17 @@ export type MovieListParams = {
   region?: string
 }
 
+export type MovieReleaseDatesResponse = {
+  results: {
+    iso_3166_1: string
+    release_dates: { release_date: string; type: number }[]
+  }[]
+}
+
 export type MovieDetailsResponse = MovieDetails & {
   videos: MovieVideosResponse
   credits: MovieCredits
   recommendations: PaginatedResponse<Movie>
+  release_dates?: MovieReleaseDatesResponse
   'watch/providers'?: MovieWatchProvidersResponse
 }

@@ -1,8 +1,17 @@
 import { createLimiter } from '@/lib/limiter'
 import { getTmdbClient } from '@/services/tmdb/client'
+import { filterPage } from '@/services/tmdb/filterPage'
 import { WATCH_REGION } from '@/services/tmdb/providers.service'
 import type { PaginatedResponse, TrendingTimeWindow } from '@/types/tmdb/common'
-import type { Movie, MovieDetailsResponse, MovieListParams, MovieSummary } from '@/types/tmdb/movie'
+import type {
+  Movie,
+  MovieDetails,
+  MovieDetailsResponse,
+  MovieListParams,
+  MovieSummary,
+} from '@/types/tmdb/movie'
+import type { MovieVideo, MovieVideosResponse } from '@/types/tmdb/video'
+import { isUnreleased } from '@/utils/movie'
 
 const client = () => getTmdbClient()
 
@@ -18,40 +27,36 @@ export async function fetchTrendingMovies(
   return data
 }
 
-export async function fetchTopRatedMovies(
-  params: MovieListParams = {},
-): Promise<PaginatedResponse<Movie>> {
-  const { data } = await client().get<PaginatedResponse<Movie>>('/movie/top_rated', {
-    params,
-  })
-  return data
-}
-
-export async function fetchUpcomingMovies(
-  params: MovieListParams = {},
-): Promise<PaginatedResponse<Movie>> {
-  const { data } = await client().get<PaginatedResponse<Movie>>('/movie/upcoming', {
-    params,
-  })
-  return data
-}
-
 export async function fetchNowPlayingMovies(
   params: MovieListParams = {},
 ): Promise<PaginatedResponse<Movie>> {
   const { data } = await client().get<PaginatedResponse<Movie>>('/movie/now_playing', {
-    params,
+    params: { region: WATCH_REGION, ...params },
   })
-  return data
+  return filterPage(data, (movie) => !isUnreleased(movie.release_date))
 }
 
 export async function fetchMovieDetails(movieId: number): Promise<MovieDetailsResponse> {
   const { data } = await client().get<MovieDetailsResponse>(`/movie/${movieId}`, {
     params: {
-      append_to_response: 'videos,credits,recommendations,watch/providers',
+      append_to_response: 'videos,credits,recommendations,release_dates,watch/providers',
+      include_video_language: 'pt-BR,pt,en',
     },
   })
   return data
+}
+
+export async function fetchOriginalVideos(movie: MovieDetails): Promise<MovieVideo[]> {
+  const { id, original_language: language, origin_country: countries = [] } = movie
+  const { data } = await client().get<MovieVideosResponse>(`/movie/${id}/videos`, {
+    params: {
+      include_video_language: [
+        language,
+        ...countries.map((country) => `${language}-${country}`),
+      ].join(','),
+    },
+  })
+  return data.results
 }
 
 export function fetchMovieSummary(movieId: number): Promise<MovieSummary> {

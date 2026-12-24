@@ -5,9 +5,10 @@ Movie discovery app (portfolio) inspired by Netflix / Letterboxd, powered by **T
 ## Features
 
 - **Home** with hero + curated carousels (Trending, Top Rated, Upcoming, Now Playing)
-- **Movie details** with trailer, cast, and recommendations
+- **Movie details** with cast and recommendations
+- **Trailers** on the movie page, the home highlights and the roulette, in Portuguese when there is one (dubbed first), otherwise in the original language
 - **Search** with autocomplete + **infinite scroll**
-- **Explore** with genres + filters + infinite scroll
+- **Explore** with genres + filters + infinite scroll, in two tabs: movies already released in Brazil and upcoming premieres
 - **Mood recommendations** (`/mood`) based on curated Discover presets
 - **Where to watch** in Brazil for each movie, plus an Explore filter for the streaming services you subscribe to
 - **Roulette** (`/roulette`) that picks a movie from your watchlist, with runtime, mood and streaming filters

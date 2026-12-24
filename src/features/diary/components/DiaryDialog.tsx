@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import { createPortal } from 'react-dom'
 
 import { DiaryForm } from '@/features/diary/components/DiaryForm'
+import { useModalDialog } from '@/hooks/useModalDialog'
 import type { DiaryEntry } from '@/types/diary'
 import type { SaveableMovie } from '@/types/saved-movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
@@ -13,14 +14,9 @@ type DiaryDialogProps = {
 }
 
 export function DiaryDialog({ movie, entry, onClose }: DiaryDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogRef = useModalDialog()
   const titleId = useId()
   const poster = getTmdbImageUrl(movie.poster_path, 'w185')
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
 
   return createPortal(
     <dialog

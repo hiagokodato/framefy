@@ -3,18 +3,20 @@ import { CurtainMessage } from '@/components/ui/curtain-message'
 import { MoodBand } from '@/features/mood/components/MoodBand'
 import { HomeHero } from '@/features/movies/components/HomeHero'
 import { MovieCarouselSection } from '@/features/movies/components/MovieCarouselSection'
+import { useDiscoverMovies } from '@/hooks/useDiscoverMovies'
 import { useNowPlayingMovies } from '@/hooks/useNowPlayingMovies'
-import { useTopRatedMovies } from '@/hooks/useTopRatedMovies'
 import { useTrendingMovies } from '@/hooks/useTrendingMovies'
-import { useUpcomingMovies } from '@/hooks/useUpcomingMovies'
+import type { DiscoverFilters } from '@/types/tmdb/discover'
 
 const FEATURED_COUNT = 6
 const RANKING_COUNT = 10
+const TOP_RATED: DiscoverFilters = { genreIds: [], sortBy: 'vote_average.desc' }
+const UPCOMING: DiscoverFilters = { genreIds: [], sortBy: 'popularity.desc', upcoming: true }
 
 export function HomePage() {
   const trending = useTrendingMovies()
-  const topRated = useTopRatedMovies()
-  const upcoming = useUpcomingMovies()
+  const topRated = useDiscoverMovies(TOP_RATED)
+  const upcoming = useDiscoverMovies(UPCOMING)
   const nowPlaying = useNowPlayingMovies()
   const lists = [trending, topRated, upcoming, nowPlaying]
 
@@ -37,6 +39,7 @@ export function HomePage() {
 
   const trendingMovies = trending.data?.results ?? []
   const featured = trendingMovies.filter((movie) => movie.backdrop_path).slice(0, FEATURED_COUNT)
+  const shownIds = [...featured, ...(upcoming.data?.results ?? [])].map((movie) => movie.id)
 
   return (
     <>
@@ -72,8 +75,8 @@ export function HomePage() {
 
         <MovieCarouselSection
           title="Mais filmes em alta"
-          movies={trendingMovies.filter((movie) => !featured.includes(movie))}
-          isLoading={trending.isLoading}
+          movies={trendingMovies.filter((movie) => !shownIds.includes(movie.id))}
+          isLoading={trending.isLoading || upcoming.isLoading}
           isError={trending.isError}
           onRetry={() => void trending.refetch()}
         />

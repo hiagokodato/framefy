@@ -9,18 +9,28 @@ export type DiscoverSortBy =
 export type DiscoverFilters = {
   genreIds: number[]
   genreMatch?: 'all' | 'any'
+  excludedGenreIds?: number[]
   year?: number
   minRating?: number
+  minVotes?: number
   sortBy: DiscoverSortBy
   providerIds?: number[]
+  upcoming?: boolean
   page?: number
 }
 
-export const DISCOVER_SORT_OPTIONS: { value: DiscoverSortBy; label: string }[] = [
+type SortOption = { value: DiscoverSortBy; label: string }
+
+export const RELEASED_SORT_OPTIONS: SortOption[] = [
   { value: 'popularity.desc', label: 'Mais populares' },
   { value: 'vote_average.desc', label: 'Melhor avaliados' },
   { value: 'release_date.desc', label: 'Mais recentes' },
   { value: 'release_date.asc', label: 'Mais antigos' },
+]
+
+export const UPCOMING_SORT_OPTIONS: SortOption[] = [
+  { value: 'popularity.desc', label: 'Mais esperados' },
+  { value: 'release_date.asc', label: 'Data de estreia' },
 ]
 
 export const MIN_RATING_OPTIONS = [

@@ -48,50 +48,57 @@ export function ExploreFiltersPanel({ filters, onChange, onClear }: ExploreFilte
         />
       </section>
 
-      <Button
-        aria-expanded={isOpen}
-        aria-controls="more-filters"
-        onClick={() => setIsOpen((value) => !value)}
-        className="w-full lg:hidden"
-      >
-        <SlidersHorizontal className="size-4" />
-        {isOpen ? 'Esconder filtros' : 'Mais filtros'}
-        {!isOpen && hiddenCount > 0 ? ` (${hiddenCount})` : null}
-      </Button>
-
-      <div id="more-filters" className={cn('space-y-6 lg:block lg:space-y-8', !isOpen && 'hidden')}>
-        <div className="grid grid-cols-2 gap-4">
-          <FilterSelect
-            label="Ano"
-            value={filters.year ?? ''}
-            onChange={(value) => onChange({ year: value ? Number(value) : undefined })}
+      {filters.upcoming ? null : (
+        <>
+          <Button
+            aria-expanded={isOpen}
+            aria-controls="more-filters"
+            onClick={() => setIsOpen((value) => !value)}
+            className="w-full lg:hidden"
           >
-            <option value="">Todos</option>
-            {YEAR_OPTIONS.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </FilterSelect>
+            <SlidersHorizontal className="size-4" />
+            {isOpen ? 'Esconder filtros' : 'Mais filtros'}
+            {!isOpen && hiddenCount > 0 ? ` (${hiddenCount})` : null}
+          </Button>
 
-          <FilterSelect
-            label="Nota mínima"
-            value={filters.minRating ?? 0}
-            onChange={(value) => onChange({ minRating: Number(value) || undefined })}
+          <div
+            id="more-filters"
+            className={cn('space-y-6 lg:block lg:space-y-8', !isOpen && 'hidden')}
           >
-            {MIN_RATING_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </FilterSelect>
-        </div>
+            <div className="grid grid-cols-2 gap-4">
+              <FilterSelect
+                label="Ano"
+                value={filters.year ?? ''}
+                onChange={(value) => onChange({ year: value ? Number(value) : undefined })}
+              >
+                <option value="">Todos</option>
+                {YEAR_OPTIONS.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </FilterSelect>
 
-        <MyProvidersPicker
-          onlyMine={Boolean(filters.onlyMine)}
-          onOnlyMineChange={(onlyMine) => onChange({ onlyMine })}
-        />
-      </div>
+              <FilterSelect
+                label="Nota mínima"
+                value={filters.minRating ?? 0}
+                onChange={(value) => onChange({ minRating: Number(value) || undefined })}
+              >
+                {MIN_RATING_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </FilterSelect>
+            </div>
+
+            <MyProvidersPicker
+              onlyMine={Boolean(filters.onlyMine)}
+              onOnlyMineChange={(onlyMine) => onChange({ onlyMine })}
+            />
+          </div>
+        </>
+      )}
 
       {hasActiveFilters ? (
         <Button className="w-full" onClick={onClear}>

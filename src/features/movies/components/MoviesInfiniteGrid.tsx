@@ -1,119 +1,82 @@
+import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/ui/load-error'
 import { MovieCard } from '@/features/movies/components/MovieCard'
 import { MovieCardSkeleton } from '@/features/movies/components/MovieCardSkeleton'
 import { useInfiniteScrollTrigger } from '@/hooks/useInfiniteScrollTrigger'
-import { TmdbApiError } from '@/services/tmdb'
+import type { PaginatedResponse } from '@/types/tmdb/common'
 import type { Movie } from '@/types/tmdb/movie'
+import { formatCount } from '@/utils/movie'
 
 type MoviesInfiniteGridProps = {
-  results: Movie[]
-  totalResults: number
-  totalPages: number
-  loadedPages: number
-  isLoading: boolean
-  isError: boolean
-  error: unknown
-  hasNextPage: boolean
-  isFetchingNextPage: boolean
-  fetchNextPage: () => void
+  query: UseInfiniteQueryResult<InfiniteData<PaginatedResponse<Movie>>>
   emptyState: ReactNode
-  countLabel?: (shown: number, total: number) => string
+  formatTotal?: (total: number) => string
+}
+
+function Skeletons({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, index) => <MovieCardSkeleton key={index} />)
 }
 
 export function MoviesInfiniteGrid({
-  results,
-  totalResults,
-  totalPages,
-  loadedPages,
-  isLoading,
-  isError,
-  error,
-  hasNextPage,
-  isFetchingNextPage,
-  fetchNextPage,
+  query,
   emptyState,
-  countLabel,
+  formatTotal = (total) => formatCount(total, 'filme', 'filmes'),
 }: MoviesInfiniteGridProps) {
+  const { data, isLoading, isError, error, refetch } = query
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
   const loadMoreRef = useRef<HTMLDivElement>(null)
+  const movies = useMemo(() => data?.pages.flatMap((page) => page.results) ?? [], [data])
 
   useInfiniteScrollTrigger({
     targetRef: loadMoreRef,
-    enabled: Boolean(hasNextPage),
+    enabled: hasNextPage,
     isLoading: isFetchingNextPage,
     onLoadMore: fetchNextPage,
   })
 
   if (isLoading) {
     return (
-      <div className="flex flex-wrap gap-3">
-        {Array.from({ length: 12 }).map((_, i) => (
-          <MovieCardSkeleton key={i} />
-        ))}
+      <div className="poster-grid pt-9">
+        <Skeletons count={12} />
       </div>
     )
   }
 
-  if (isError) {
+  if (isError && movies.length === 0) {
     return (
-      <div className="glass rounded-2xl border border-primary/30 p-4 text-sm text-fg/80">
-        {error instanceof TmdbApiError
-          ? error.message
-          : 'Não foi possível carregar os filmes. Tente novamente.'}
-      </div>
+      <LoadError
+        title="Os filmes não carregaram"
+        error={error}
+        onRetry={() => void refetch()}
+        className="py-6"
+      />
     )
   }
 
-  if (results.length === 0) {
-    return emptyState
-  }
-
-  const label =
-    countLabel?.(results.length, totalResults) ??
-    `Exibindo ${results.length.toLocaleString()} de ${totalResults.toLocaleString()} filme(s)${
-      totalPages > 1 ? ` · página ${loadedPages} de ${totalPages}` : ''
-    }`
+  if (movies.length === 0) return emptyState
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-fg/65">{label}</p>
+    <div>
+      <p className="mb-4 text-sm text-muted">{formatTotal(data?.pages[0].total_results ?? 0)}</p>
 
-      <div className="flex flex-wrap gap-3">
-        {results.map((movie, index) => (
-          <MovieCard key={`${movie.id}-${index}`} movie={movie} priority={index < 8} />
+      <div className="poster-grid">
+        {movies.map((movie, index) => (
+          <MovieCard key={`${movie.id}-${index}`} movie={movie} priority={index < 6} />
         ))}
+        {isFetchingNextPage ? <Skeletons count={6} /> : null}
       </div>
 
-      {isFetchingNextPage ? (
-        <div className="flex flex-wrap gap-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <MovieCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : null}
-
-      <div ref={loadMoreRef} className="flex flex-col items-center gap-3 py-2">
+      <div ref={loadMoreRef} className="flex justify-center pt-12">
         {hasNextPage ? (
-          <Button
-            variant="default"
-            className="min-w-[200px]"
-            disabled={isFetchingNextPage}
-            onClick={fetchNextPage}
-          >
-            {isFetchingNextPage ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                Carregando…
-              </>
-            ) : (
-              'Carregar mais filmes'
-            )}
+          <Button disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+            {isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : null}
+            {isFetchingNextPage ? 'Carregando…' : 'Carregar mais filmes'}
           </Button>
-        ) : (
-          <p className="text-xs text-fg/50">Você viu todos os resultados disponíveis.</p>
-        )}
+        ) : null}
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 
 import { RootLayout } from '@/layouts/RootLayout'
 import {
+  DiaryPage,
   ExplorePage,
   FavoritesPage,
   HomePage,
@@ -9,6 +10,7 @@ import {
   MovieDetailsPage,
   NotFoundPage,
   RootErrorPage,
+  RoulettePage,
   SearchPage,
   WatchlistPage,
 } from '@/routes/lazyPages'
@@ -35,12 +37,20 @@ export const router = createBrowserRouter([
         element: <MoodPage />,
       },
       {
+        path: '/roulette',
+        element: <RoulettePage />,
+      },
+      {
         path: '/favorites',
         element: <FavoritesPage />,
       },
       {
         path: '/watchlist',
         element: <WatchlistPage />,
+      },
+      {
+        path: '/diary',
+        element: <DiaryPage />,
       },
       {
         path: '/movie/:id',

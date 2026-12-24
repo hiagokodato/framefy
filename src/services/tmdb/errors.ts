@@ -28,24 +28,27 @@ export function toTmdbApiError(error: unknown): TmdbApiError {
         : undefined
 
     if (status === 401) {
-      return new TmdbApiError('Invalid TMDB credentials. Check your API token or API key.', {
+      return new TmdbApiError('O TMDB recusou a chave de acesso do site.', {
         status,
         cause: error,
       })
     }
 
     if (status === 404) {
-      return new TmdbApiError('Resource not found on TMDB.', { status, cause: error })
+      return new TmdbApiError('Este conteúdo não foi encontrado no TMDB.', { status, cause: error })
     }
 
     if (status && status >= 500) {
-      return new TmdbApiError('TMDB service is temporarily unavailable. Try again later.', {
-        status,
-        cause: error,
-      })
+      return new TmdbApiError(
+        'O serviço de filmes está fora do ar. Tente de novo em alguns minutos.',
+        {
+          status,
+          cause: error,
+        },
+      )
     }
 
-    return new TmdbApiError(apiMessage || error.message || 'Failed to fetch data from TMDB.', {
+    return new TmdbApiError(apiMessage || 'Verifique sua conexão com a internet e tente de novo.', {
       status,
       cause: error,
     })
@@ -55,5 +58,5 @@ export function toTmdbApiError(error: unknown): TmdbApiError {
     return new TmdbApiError(error.message, { cause: error })
   }
 
-  return new TmdbApiError('An unexpected error occurred while calling TMDB.')
+  return new TmdbApiError('Algo inesperado aconteceu ao buscar os filmes.')
 }

@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bookmark, Compass, Heart, Home, Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 
+import { NAV_LINKS } from '@/components/navigation/navLinks'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 type MobileNavDrawerProps = {
   open: boolean
@@ -33,7 +35,7 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
           <motion.button
             type="button"
             aria-label="Fechar menu"
-            className="fixed inset-0 z-50 bg-fg/40"
+            className="fixed inset-0 z-50 bg-black/60"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -43,14 +45,13 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu de navegação"
-            className="fixed left-0 top-0 z-50 h-dvh w-[86%] max-w-sm border-r border-border bg-bg p-4 shadow-2xl"
-            initial={{ x: '-100%' }}
+            className="fixed right-0 top-0 z-50 h-dvh w-[82%] max-w-xs overflow-y-auto bg-bg px-6 py-3"
+            initial={{ x: '100%' }}
             animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
           >
-            <div className="flex items-center justify-between">
-              <div className="text-sm font-semibold text-fg">Navegação</div>
+            <div className="flex justify-end">
               <Button
                 ref={closeButtonRef}
                 size="icon"
@@ -62,78 +63,24 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
               </Button>
             </div>
 
-            <div className="mt-4 space-y-2">
-              <NavLink
-                to="/"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-3 text-sm ring-1 transition ${
-                    isActive
-                      ? 'bg-fg/10 text-fg ring-border'
-                      : 'bg-transparent text-fg/80 ring-border hover:bg-fg/5'
-                  }`
-                }
-              >
-                <Home className="size-5 text-fg/70" />
-                Início
-              </NavLink>
-              <NavLink
-                to="/explore"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-3 text-sm ring-1 transition ${
-                    isActive
-                      ? 'bg-fg/10 text-fg ring-border'
-                      : 'bg-transparent text-fg/80 ring-border hover:bg-fg/5'
-                  }`
-                }
-              >
-                <Compass className="size-5 text-fg/70" />
-                Explorar
-              </NavLink>
-              <NavLink
-                to="/mood"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-3 text-sm ring-1 transition ${
-                    isActive
-                      ? 'bg-fg/10 text-fg ring-border'
-                      : 'bg-transparent text-fg/80 ring-border hover:bg-fg/5'
-                  }`
-                }
-              >
-                <Sparkles className="size-5 text-fg/70" />
-                Humor
-              </NavLink>
-              <NavLink
-                to="/favorites"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-3 text-sm ring-1 transition ${
-                    isActive
-                      ? 'bg-fg/10 text-fg ring-border'
-                      : 'bg-transparent text-fg/80 ring-border hover:bg-fg/5'
-                  }`
-                }
-              >
-                <Heart className="size-5 text-fg/70" />
-                Favoritos
-              </NavLink>
-              <NavLink
-                to="/watchlist"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-3 text-sm ring-1 transition ${
-                    isActive
-                      ? 'bg-fg/10 text-fg ring-border'
-                      : 'bg-transparent text-fg/80 ring-border hover:bg-fg/5'
-                  }`
-                }
-              >
-                <Bookmark className="size-5 text-fg/70" />
-                Minha lista
-              </NavLink>
-            </div>
+            <nav aria-label="Principal" className="mt-4 flex flex-col">
+              {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    cn(
+                      'display flex items-center gap-4 rounded-md py-3.5 text-3xl transition-colors',
+                      isActive ? 'text-fg' : 'text-muted hover:text-fg',
+                    )
+                  }
+                >
+                  <Icon className="size-6" />
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
           </motion.aside>
         </>
       ) : null}

@@ -1,5 +1,4 @@
 export type TmdbEnvConfig = {
-  /** Proxy próprio (api/tmdb): o token do TMDB fica no servidor, fora do bundle. */
   baseURL: string
   language: string
   imageBaseURL: string

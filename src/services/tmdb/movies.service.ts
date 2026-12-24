@@ -1,8 +1,12 @@
+import { createLimiter } from '@/lib/limiter'
 import { getTmdbClient } from '@/services/tmdb/client'
+import { WATCH_REGION } from '@/services/tmdb/providers.service'
 import type { PaginatedResponse, TrendingTimeWindow } from '@/types/tmdb/common'
-import type { Movie, MovieDetailsResponse, MovieListParams } from '@/types/tmdb/movie'
+import type { Movie, MovieDetailsResponse, MovieListParams, MovieSummary } from '@/types/tmdb/movie'
 
 const client = () => getTmdbClient()
+
+const limitSummaries = createLimiter(6)
 
 export async function fetchTrendingMovies(
   timeWindow: TrendingTimeWindow = 'day',
@@ -44,10 +48,25 @@ export async function fetchNowPlayingMovies(
 export async function fetchMovieDetails(movieId: number): Promise<MovieDetailsResponse> {
   const { data } = await client().get<MovieDetailsResponse>(`/movie/${movieId}`, {
     params: {
-      append_to_response: 'videos,credits,recommendations',
+      append_to_response: 'videos,credits,recommendations,watch/providers',
     },
   })
   return data
+}
+
+export function fetchMovieSummary(movieId: number): Promise<MovieSummary> {
+  return limitSummaries(async () => {
+    const { data } = await client().get<
+      Pick<MovieDetailsResponse, 'runtime' | 'genres' | 'watch/providers'>
+    >(`/movie/${movieId}`, {
+      params: { append_to_response: 'watch/providers' },
+    })
+    return {
+      runtime: data.runtime,
+      genreIds: data.genres.map((genre) => genre.id),
+      watchOptions: data['watch/providers']?.results[WATCH_REGION],
+    }
+  })
 }
 
 export async function searchMovies(query: string, page = 1): Promise<PaginatedResponse<Movie>> {

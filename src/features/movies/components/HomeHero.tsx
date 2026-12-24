@@ -1,72 +1,107 @@
 import { motion } from 'framer-motion'
-import { Play, Star } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { buttonVariants } from '@/components/ui/button-variants'
+import { WatchlistButton } from '@/features/library/components/WatchlistButton'
+import { HomeHeroSkeleton } from '@/features/movies/components/HomeHeroSkeleton'
+import { MovieBackdrop } from '@/features/movies/components/MovieBackdrop'
+import { MovieFacts } from '@/features/movies/components/MovieFacts'
+import { useMovieGenres } from '@/hooks/useMovieGenres'
 import { cn } from '@/lib/utils'
 import type { Movie } from '@/types/tmdb/movie'
 import { getReleaseYear } from '@/utils/movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
+const MAX_GENRES = 3
+
 type HomeHeroProps = {
-  movie?: Movie
-  isLoading?: boolean
+  movies: Movie[]
+  isLoading: boolean
 }
 
-export function HomeHero({ movie, isLoading }: HomeHeroProps) {
-  if (isLoading) {
-    return (
-      <div className="relative -mx-4 h-[52vh] min-h-[320px] animate-pulse overflow-hidden rounded-none bg-white/5 sm:-mx-6 lg:-mx-8" />
-    )
-  }
+export function HomeHero({ movies, isLoading }: HomeHeroProps) {
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  const { data: genres = [] } = useMovieGenres()
+  const movie = movies[selectedIndex]
 
+  if (isLoading) return <HomeHeroSkeleton />
   if (!movie) return null
 
-  const backdrop = getTmdbImageUrl(movie.backdrop_path, 'w1280')
-  const year = getReleaseYear(movie.release_date)
+  const genreNames = genres
+    .filter((genre) => movie.genre_ids.includes(genre.id))
+    .slice(0, MAX_GENRES)
+    .map((genre) => genre.name)
+    .join(', ')
 
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-8"
-    >
-      <div className="relative h-[52vh] min-h-[320px] w-full">
-        {backdrop ? (
-          <img src={backdrop} alt="" className="size-full object-cover object-top" />
-        ) : (
-          <div className="size-full bg-white/5" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/75 to-bg/30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-bg/90 via-bg/40 to-transparent" />
+    <section aria-label="Filmes em alta" className="dark screen relative -mt-16 bg-bg text-fg">
+      <MovieBackdrop path={movie.backdrop_path} />
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-8">
-          <p className="text-xs font-medium tracking-[0.2em] text-primary">EM DESTAQUE</p>
-          <h1 className="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-white md:text-5xl">
+      <div className="container-page relative flex min-h-[min(92svh,50rem)] flex-col justify-end pt-[calc(var(--picture)*0.78)] lg:pt-32">
+        <motion.div
+          key={movie.id}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+        >
+          <h1
+            className={cn(
+              'display max-w-4xl',
+              movie.title.length > 24
+                ? 'text-[clamp(2.5rem,min(6vw,10svh),5rem)]'
+                : 'text-[clamp(3.25rem,min(8vw,14svh),7rem)]',
+            )}
+          >
             {movie.title}
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-white/75">
-            <span className="inline-flex items-center gap-1">
-              <Star className="size-4 fill-primary text-primary" />
-              {movie.vote_average.toFixed(1)}
-            </span>
-            <span>{year}</span>
-          </div>
-          <p className="mt-4 line-clamp-3 max-w-2xl text-sm leading-relaxed text-white/70 md:text-base">
+          <MovieFacts
+            rating={movie.vote_average}
+            facts={[getReleaseYear(movie.release_date), genreNames]}
+            className="mt-4"
+          />
+          <p className="mt-4 line-clamp-3 max-w-xl text-pretty leading-relaxed text-fg/85">
             {movie.overview}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to={`/movie/${movie.id}`}
-              className={cn(buttonVariants({ variant: 'primary', size: 'md' }))}
+              className={buttonVariants({ variant: 'primary', size: 'lg' })}
             >
-              <Play className="size-4" />
               Ver detalhes
             </Link>
+            <WatchlistButton movie={movie} showLabel />
           </div>
-        </div>
+        </motion.div>
+
+        <h2 className="mt-10 text-sm font-medium text-muted">Em alta hoje</h2>
+        <ul className="no-scrollbar -mx-[--gutter] flex gap-5 overflow-x-auto px-[--gutter] pb-6 pt-4">
+          {movies.map((item, index) => {
+            const isSelected = index === selectedIndex
+
+            return (
+              <li key={item.id} className="w-32 shrink-0 sm:w-40">
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={`Destacar ${item.title}`}
+                  onClick={() => setSelectedIndex(index)}
+                  className={cn(
+                    'frame block w-full rounded-md outline-none transition-opacity',
+                    isSelected ? 'frame-on' : 'opacity-60 hover:opacity-100',
+                  )}
+                >
+                  <img
+                    src={getTmdbImageUrl(item.backdrop_path, 'w300') ?? undefined}
+                    alt=""
+                    className="aspect-video w-full rounded-md object-cover"
+                  />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </div>
-    </motion.section>
+    </section>
   )
 }

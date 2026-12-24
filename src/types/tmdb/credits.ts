@@ -6,7 +6,14 @@ export type CastMember = {
   order: number
 }
 
+export type CrewMember = {
+  id: number
+  name: string
+  job: string
+}
+
 export type MovieCredits = {
   id: number
   cast: CastMember[]
+  crew?: CrewMember[]
 }

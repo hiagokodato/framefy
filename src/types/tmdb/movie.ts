@@ -1,5 +1,6 @@
 import type { MovieCredits } from '@/types/tmdb/credits'
 import type { PaginatedResponse } from '@/types/tmdb/common'
+import type { MovieWatchProvidersResponse, WatchOptions } from '@/types/tmdb/provider'
 import type { MovieVideosResponse } from '@/types/tmdb/video'
 
 export type Movie = {
@@ -34,6 +35,12 @@ export type MovieDetails = Movie & {
   imdb_id: string | null
 }
 
+export type MovieSummary = {
+  runtime: number | null
+  genreIds: number[]
+  watchOptions?: WatchOptions
+}
+
 export type MovieListParams = {
   page?: number
   region?: string
@@ -43,4 +50,5 @@ export type MovieDetailsResponse = MovieDetails & {
   videos: MovieVideosResponse
   credits: MovieCredits
   recommendations: PaginatedResponse<Movie>
+  'watch/providers'?: MovieWatchProvidersResponse
 }

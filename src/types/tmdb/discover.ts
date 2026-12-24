@@ -8,9 +8,11 @@ export type DiscoverSortBy =
 
 export type DiscoverFilters = {
   genreIds: number[]
+  genreMatch?: 'all' | 'any'
   year?: number
   minRating?: number
   sortBy: DiscoverSortBy
+  providerIds?: number[]
   page?: number
 }
 
@@ -22,7 +24,7 @@ export const DISCOVER_SORT_OPTIONS: { value: DiscoverSortBy; label: string }[] =
 ]
 
 export const MIN_RATING_OPTIONS = [
-  { value: 0, label: 'Qualquer nota' },
+  { value: 0, label: 'Todas' },
   { value: 6, label: '6+' },
   { value: 7, label: '7+' },
   { value: 8, label: '8+' },

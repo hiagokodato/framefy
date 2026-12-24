@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { syncTabs } from '@/lib/syncTabs'
 import type { SavedMovie } from '@/types/saved-movie'
 
 export type MovieListState = {
@@ -12,7 +13,7 @@ export type MovieListState = {
 }
 
 export function createMovieListStore(storageKey: string) {
-  return create<MovieListState>()(
+  const store = create<MovieListState>()(
     persist(
       (set, get) => ({
         items: [],
@@ -33,4 +34,7 @@ export function createMovieListStore(storageKey: string) {
       { name: storageKey },
     ),
   )
+
+  syncTabs(store)
+  return store
 }

@@ -6,11 +6,10 @@ type MovieCardSkeletonProps = {
 
 export function MovieCardSkeleton({ className }: MovieCardSkeletonProps) {
   return (
-    <div
-      className={cn(
-        'aspect-[2/3] w-[140px] shrink-0 animate-pulse rounded-2xl bg-fg/5 ring-1 ring-border sm:w-[160px]',
-        className,
-      )}
-    />
+    <div className={cn('animate-pulse', className)}>
+      <div className="aspect-[2/3] rounded-md bg-card" />
+      <div className="mt-3 h-4 w-4/5 rounded bg-card" />
+      <div className="mt-2 h-3.5 w-2/5 rounded bg-card" />
+    </div>
   )
 }

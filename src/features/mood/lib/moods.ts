@@ -20,6 +20,7 @@ export const MOODS: MoodDefinition[] = [
     description: 'Comédias leves e filmes da família para levantar o astral.',
     icon: Smile,
     filters: {
+      genreMatch: 'any',
       genreIds: [35, 10751, 16],
       minRating: 6,
       sortBy: 'popularity.desc',
@@ -31,7 +32,8 @@ export const MOODS: MoodDefinition[] = [
     description: 'Histórias calmas e bem avaliadas para desacelerar.',
     icon: Coffee,
     filters: {
-      genreIds: [18, 99, 10751],
+      genreMatch: 'any',
+      genreIds: [99, 10751, 10402],
       minRating: 7,
       sortBy: 'vote_average.desc',
     },
@@ -42,6 +44,7 @@ export const MOODS: MoodDefinition[] = [
     description: 'Ação, aventura e suspense em alta octanagem.',
     icon: Zap,
     filters: {
+      genreMatch: 'any',
       genreIds: [28, 12, 53],
       sortBy: 'popularity.desc',
     },
@@ -52,7 +55,8 @@ export const MOODS: MoodDefinition[] = [
     description: 'Romances e dramas afetivos com boa recepção.',
     icon: Heart,
     filters: {
-      genreIds: [10749, 18],
+      genreMatch: 'any',
+      genreIds: [10749],
       minRating: 6.5,
       sortBy: 'vote_average.desc',
     },
@@ -63,6 +67,7 @@ export const MOODS: MoodDefinition[] = [
     description: 'Terror, thriller e mistério para quem gosta de frio na espinha.',
     icon: Ghost,
     filters: {
+      genreMatch: 'any',
       genreIds: [27, 53, 9648],
       sortBy: 'popularity.desc',
     },
@@ -73,6 +78,7 @@ export const MOODS: MoodDefinition[] = [
     description: 'Dramas e histórias profundas para assistir com atenção.',
     icon: Brain,
     filters: {
+      genreMatch: 'any',
       genreIds: [18, 36, 878],
       minRating: 7,
       sortBy: 'vote_average.desc',

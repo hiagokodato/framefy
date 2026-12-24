@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { useNavigate } from 'react-router-dom'
 
 import { Input } from '@/components/ui/input'
+import { Rating } from '@/features/movies/components/Rating'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useSearchMovies } from '@/hooks/useSearchMovies'
 import { cn } from '@/lib/utils'
@@ -19,25 +20,21 @@ type SearchAutocompleteProps = {
   className?: string
   inputClassName?: string
   placeholder?: string
-  initialQuery?: string
   onSubmit?: (query: string) => void
-  onQueryChange?: (query: string) => void
 }
 
 export function SearchAutocomplete({
   className,
   inputClassName,
-  placeholder = 'Buscar filmes…',
-  initialQuery = '',
+  placeholder = 'Buscar filmes',
   onSubmit,
-  onQueryChange,
 }: SearchAutocompleteProps) {
   const listboxId = useId()
   const navigate = useNavigate()
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const [query, setQuery] = useState(initialQuery)
+  const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
 
@@ -86,10 +83,6 @@ export function SearchAutocomplete({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  useEffect(() => {
-    onQueryChange?.(debouncedQuery)
-  }, [debouncedQuery, onQueryChange])
-
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       setIsOpen(false)
@@ -135,7 +128,7 @@ export function SearchAutocomplete({
   return (
     <div ref={containerRef} className={cn('relative w-full', className)}>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg/40" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <Input
           ref={inputRef}
           value={query}
@@ -149,7 +142,8 @@ export function SearchAutocomplete({
               : undefined
           }
           placeholder={placeholder}
-          className={cn('pl-9 pr-10', inputClassName)}
+          aria-label="Buscar filmes"
+          className={cn('pl-9 pr-9 text-[15px]', inputClassName)}
           onChange={(e) => {
             setQuery(e.target.value)
             setActiveIndex(-1)
@@ -159,7 +153,7 @@ export function SearchAutocomplete({
           onKeyDown={handleKeyDown}
         />
         {isSearching ? (
-          <Loader2 className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-fg/50" />
+          <Loader2 className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted" />
         ) : null}
       </div>
 
@@ -170,25 +164,22 @@ export function SearchAutocomplete({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-border bg-card shadow-glow"
+            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-96 overflow-hidden rounded-md border border-border bg-bg shadow-xl shadow-black/30"
           >
             {query.trim().length < MIN_QUERY_LENGTH ? (
-              <p className="px-4 py-3 text-sm text-fg/60">
-                Digite pelo menos {MIN_QUERY_LENGTH} caracteres…
+              <p className="px-4 py-3 text-[15px] text-muted">
+                Digite pelo menos {MIN_QUERY_LENGTH} letras.
               </p>
             ) : null}
 
             {canSearch && isSearching ? (
-              <ul className="divide-y divide-border p-2" aria-label="Carregando sugestões">
+              <ul className="p-2" aria-label="Carregando sugestões">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <li
-                    key={i}
-                    className="flex animate-pulse items-center gap-3 rounded-xl px-2 py-2"
-                  >
-                    <div className="size-12 rounded-lg bg-fg/10" />
+                  <li key={i} className="flex animate-pulse items-center gap-3 p-2">
+                    <div className="h-16 w-11 rounded bg-fg/10" />
                     <div className="flex-1 space-y-2">
                       <div className="h-3 w-3/4 rounded bg-fg/10" />
-                      <div className="h-2 w-1/3 rounded bg-fg/5" />
+                      <div className="h-3 w-1/3 rounded bg-fg/10" />
                     </div>
                   </li>
                 ))}
@@ -196,20 +187,20 @@ export function SearchAutocomplete({
             ) : null}
 
             {canSearch && isError ? (
-              <p className="px-4 py-3 text-sm text-fg/70">
-                {error instanceof TmdbApiError ? error.message : 'Erro ao buscar. Tente novamente.'}
+              <p className="px-4 py-3 text-[15px] text-muted">
+                {error instanceof TmdbApiError ? error.message : 'A busca falhou. Tente de novo.'}
               </p>
             ) : null}
 
             {canSearch && !isSearching && !isError && results.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-fg/60">Nenhum filme encontrado.</p>
+              <p className="px-4 py-3 text-[15px] text-muted">Nenhum filme encontrado.</p>
             ) : null}
 
             {canSearch && !isSearching && !isError && results.length > 0 ? (
               <ul
                 id={listboxId}
                 role="listbox"
-                className="max-h-[min(24rem,60vh)] overflow-y-auto p-2"
+                className="max-h-[min(34rem,75vh)] overflow-y-auto p-2"
               >
                 {results.map((movie, index) => {
                   const poster = getTmdbImageUrl(movie.poster_path, 'w92')
@@ -221,13 +212,13 @@ export function SearchAutocomplete({
                         id={`${listboxId}-option-${index}`}
                         type="button"
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition',
-                          isActive ? 'bg-fg/10' : 'hover:bg-fg/5',
+                          'flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors',
+                          isActive && 'bg-fg/10',
                         )}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => goToMovie(movie)}
                       >
-                        <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-fg/5 ring-1 ring-border">
+                        <div className="h-16 w-11 shrink-0 overflow-hidden rounded bg-card">
                           {poster ? (
                             <img
                               src={poster}
@@ -238,9 +229,12 @@ export function SearchAutocomplete({
                           ) : null}
                         </div>
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-medium text-fg">{movie.title}</div>
-                          <div className="text-xs text-fg/60">
-                            {getReleaseYear(movie.release_date)} · ★ {movie.vote_average.toFixed(1)}
+                          <div className="line-clamp-2 text-[15px] font-semibold leading-snug">
+                            {movie.title}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2.5 text-sm text-muted">
+                            <Rating value={movie.vote_average} />
+                            {getReleaseYear(movie.release_date)}
                           </div>
                         </div>
                       </button>
@@ -251,10 +245,8 @@ export function SearchAutocomplete({
                   <button
                     type="button"
                     className={cn(
-                      'mt-1 w-full rounded-xl px-3 py-2.5 text-center text-sm font-medium transition',
-                      activeIndex === results.length
-                        ? 'bg-primary text-white'
-                        : 'bg-fg/5 text-fg hover:bg-fg/10',
+                      'mt-1 w-full rounded-md px-3 py-3 text-center text-[15px] font-semibold transition-colors',
+                      activeIndex === results.length ? 'bg-primary text-white' : 'bg-fg/10',
                     )}
                     onMouseEnter={() => setActiveIndex(results.length)}
                     onClick={() => goToSearchPage(query)}

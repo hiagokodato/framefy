@@ -1,31 +1,15 @@
 export function MovieDetailsSkeleton() {
   return (
-    <div className="space-y-8 animate-pulse">
-      <div className="relative -mx-4 h-[42vh] min-h-[280px] overflow-hidden rounded-none bg-fg/5 sm:-mx-6 lg:-mx-8" />
-
-      <div className="space-y-3">
-        <div className="h-8 w-2/3 max-w-md rounded-lg bg-fg/10" />
-        <div className="h-4 w-1/2 max-w-sm rounded-lg bg-fg/5" />
-        <div className="flex gap-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-7 w-16 rounded-full bg-fg/5" />
-          ))}
+    <div className="dark screen -mt-16 flex min-h-[min(88svh,46rem)] items-end bg-bg">
+      <div className="container-page flex animate-pulse items-end gap-10 pb-10 lg:pb-14">
+        <div className="hidden aspect-[2/3] w-60 shrink-0 rounded-md bg-fg/10 lg:block" />
+        <div className="w-full max-w-2xl space-y-4">
+          <div className="h-16 w-4/5 rounded-md bg-fg/10" />
+          <div className="h-5 w-3/5 rounded bg-fg/10" />
+          <div className="h-5 w-full rounded bg-fg/10" />
+          <div className="h-5 w-full rounded bg-fg/10" />
+          <div className="h-12 w-72 rounded-md bg-fg/10" />
         </div>
-      </div>
-
-      <div className="aspect-video w-full max-w-3xl rounded-2xl bg-fg/5" />
-
-      <div className="space-y-2">
-        <div className="h-5 w-32 rounded bg-fg/10" />
-        <div className="h-4 w-full rounded bg-fg/5" />
-        <div className="h-4 w-full rounded bg-fg/5" />
-        <div className="h-4 w-3/4 rounded bg-fg/5" />
-      </div>
-
-      <div className="flex gap-3 overflow-hidden">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-36 w-24 shrink-0 rounded-2xl bg-fg/5" />
-        ))}
       </div>
     </div>
   )

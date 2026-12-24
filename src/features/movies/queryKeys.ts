@@ -10,17 +10,21 @@ export const movieKeys = {
   upcoming: (page = 1) => [...movieKeys.lists(), 'upcoming', page] as const,
   nowPlaying: (page = 1) => [...movieKeys.lists(), 'now-playing', page] as const,
   details: (id: number) => [...movieKeys.all, 'details', id] as const,
+  summary: (id: number) => [...movieKeys.all, 'summary', id] as const,
   search: (query: string, page = 1) => [...movieKeys.all, 'search', query, page] as const,
   searchInfinite: (query: string) => [...movieKeys.all, 'search-infinite', query] as const,
   genres: () => [...movieKeys.all, 'genres'] as const,
+  providers: () => [...movieKeys.all, 'providers'] as const,
   discover: (filters: DiscoverFilters) =>
     [
       ...movieKeys.all,
       'discover',
       filters.genreIds.join(','),
+      filters.genreMatch ?? 'all',
       filters.year ?? '',
       filters.minRating ?? '',
       filters.sortBy,
+      filters.providerIds?.join(',') ?? '',
       filters.page ?? 1,
     ] as const,
   discoverInfinite: (filters: Omit<DiscoverFilters, 'page'>) =>
@@ -28,8 +32,10 @@ export const movieKeys = {
       ...movieKeys.all,
       'discover-infinite',
       filters.genreIds.join(','),
+      filters.genreMatch ?? 'all',
       filters.year ?? '',
       filters.minRating ?? '',
       filters.sortBy,
+      filters.providerIds?.join(',') ?? '',
     ] as const,
 }

@@ -1,21 +1,31 @@
+import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { buttonVariants } from '@/components/ui/button-variants'
-import { cn } from '@/lib/utils'
 
 type SavedMoviesEmptyStateProps = {
+  icon: LucideIcon
   title: string
   description: string
+  buttonVariant?: 'primary' | 'inverted'
 }
 
-export function SavedMoviesEmptyState({ title, description }: SavedMoviesEmptyStateProps) {
+export function SavedMoviesEmptyState({
+  icon: Icon,
+  title,
+  description,
+  buttonVariant = 'primary',
+}: SavedMoviesEmptyStateProps) {
   return (
-    <div className="glass rounded-2xl p-8 text-center">
-      <h2 className="text-lg font-semibold text-fg">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-fg/70">{description}</p>
+    <div className="flex flex-col items-center py-10 text-center">
+      <div className="frame frame-on flex aspect-[2/3] w-28 items-center justify-center [--frame-gap:0px]">
+        <Icon aria-hidden="true" className="size-9" strokeWidth={1.75} />
+      </div>
+      <h2 className="display mt-7 text-4xl">{title}</h2>
+      <p className="mt-3 max-w-md text-pretty text-fg/80">{description}</p>
       <Link
         to="/explore"
-        className={cn(buttonVariants({ variant: 'primary', size: 'md' }), 'mt-5')}
+        className={buttonVariants({ variant: buttonVariant, size: 'lg', className: 'mt-6' })}
       >
         Explorar filmes
       </Link>

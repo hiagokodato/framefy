@@ -1,4 +1,6 @@
-import { MoodHomeTeaser } from '@/features/mood/components/MoodHomeTeaser'
+import { Button } from '@/components/ui/button'
+import { CurtainMessage } from '@/components/ui/curtain-message'
+import { MoodBand } from '@/features/mood/components/MoodBand'
 import { HomeHero } from '@/features/movies/components/HomeHero'
 import { MovieCarouselSection } from '@/features/movies/components/MovieCarouselSection'
 import { useNowPlayingMovies } from '@/hooks/useNowPlayingMovies'
@@ -6,59 +8,76 @@ import { useTopRatedMovies } from '@/hooks/useTopRatedMovies'
 import { useTrendingMovies } from '@/hooks/useTrendingMovies'
 import { useUpcomingMovies } from '@/hooks/useUpcomingMovies'
 
-const CAROUSEL_LIMIT = 12
+const FEATURED_COUNT = 6
+const RANKING_COUNT = 10
 
 export function HomePage() {
   const trending = useTrendingMovies()
   const topRated = useTopRatedMovies()
   const upcoming = useUpcomingMovies()
   const nowPlaying = useNowPlayingMovies()
+  const lists = [trending, topRated, upcoming, nowPlaying]
 
-  const trendingResults = trending.data?.results ?? []
-  const featured = trendingResults[0]
-  const trendingRow = trendingResults.slice(1, CAROUSEL_LIMIT + 1)
+  if (lists.every((list) => list.isError)) {
+    return (
+      <CurtainMessage
+        title="A sessão ainda não começou"
+        description="Não conseguimos buscar os filmes agora. Tente de novo em alguns minutos."
+      >
+        <Button
+          size="lg"
+          variant="inverted"
+          onClick={() => lists.forEach((list) => void list.refetch())}
+        >
+          Tentar de novo
+        </Button>
+      </CurtainMessage>
+    )
+  }
+
+  const trendingMovies = trending.data?.results ?? []
+  const featured = trendingMovies.filter((movie) => movie.backdrop_path).slice(0, FEATURED_COUNT)
 
   return (
-    <div className="space-y-10">
-      <HomeHero movie={featured} isLoading={trending.isLoading} />
+    <>
+      <HomeHero movies={featured} isLoading={trending.isLoading} />
 
-      <MoodHomeTeaser />
+      <div className="space-y-12 py-12 lg:space-y-16 lg:py-16">
+        <MovieCarouselSection
+          title="Em cartaz nos cinemas"
+          movies={nowPlaying.data?.results}
+          isLoading={nowPlaying.isLoading}
+          isError={nowPlaying.isError}
+          onRetry={() => void nowPlaying.refetch()}
+        />
 
-      <MovieCarouselSection
-        title="Em alta"
-        movies={trendingRow.length > 0 ? trendingRow : trendingResults.slice(0, CAROUSEL_LIMIT)}
-        isLoading={trending.isLoading}
-        isError={trending.isError}
-        error={trending.error}
-        animationDelay={0.05}
-      />
+        <MovieCarouselSection
+          title={`Os ${RANKING_COUNT} mais bem avaliados`}
+          movies={topRated.data?.results.slice(0, RANKING_COUNT)}
+          isLoading={topRated.isLoading}
+          isError={topRated.isError}
+          onRetry={() => void topRated.refetch()}
+          ranked
+        />
 
-      <MovieCarouselSection
-        title="Mais bem avaliados"
-        movies={topRated.data?.results.slice(0, CAROUSEL_LIMIT)}
-        isLoading={topRated.isLoading}
-        isError={topRated.isError}
-        error={topRated.error}
-        animationDelay={0.1}
-      />
+        <MoodBand />
 
-      <MovieCarouselSection
-        title="Em breve"
-        movies={upcoming.data?.results.slice(0, CAROUSEL_LIMIT)}
-        isLoading={upcoming.isLoading}
-        isError={upcoming.isError}
-        error={upcoming.error}
-        animationDelay={0.15}
-      />
+        <MovieCarouselSection
+          title="Em breve"
+          movies={upcoming.data?.results}
+          isLoading={upcoming.isLoading}
+          isError={upcoming.isError}
+          onRetry={() => void upcoming.refetch()}
+        />
 
-      <MovieCarouselSection
-        title="Em cartaz"
-        movies={nowPlaying.data?.results.slice(0, CAROUSEL_LIMIT)}
-        isLoading={nowPlaying.isLoading}
-        isError={nowPlaying.isError}
-        error={nowPlaying.error}
-        animationDelay={0.2}
-      />
-    </div>
+        <MovieCarouselSection
+          title="Mais filmes em alta"
+          movies={trendingMovies.filter((movie) => !featured.includes(movie))}
+          isLoading={trending.isLoading}
+          isError={trending.isError}
+          onRetry={() => void trending.refetch()}
+        />
+      </div>
+    </>
   )
 }

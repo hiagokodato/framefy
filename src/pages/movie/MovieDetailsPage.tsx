@@ -1,192 +1,179 @@
-import { motion } from 'framer-motion'
-import { ArrowLeft, Star } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
-import { MovieSaveActions } from '@/features/library/components/MovieSaveActions'
-import { MovieCard } from '@/features/movies/components/MovieCard'
-import { MovieRow } from '@/features/movies/components/MovieRow'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { CurtainMessage } from '@/components/ui/curtain-message'
+import { LoadError } from '@/components/ui/load-error'
+import { DiaryButton } from '@/features/diary/components/DiaryButton'
+import { MovieDiary } from '@/features/diary/components/MovieDiary'
+import { FavoriteButton } from '@/features/library/components/FavoriteButton'
+import { WatchlistButton } from '@/features/library/components/WatchlistButton'
+import { BillingBlock } from '@/features/movies/components/BillingBlock'
+import { CastRow } from '@/features/movies/components/CastRow'
+import { MovieBackdrop } from '@/features/movies/components/MovieBackdrop'
+import { MovieCarouselSection } from '@/features/movies/components/MovieCarouselSection'
+import { MovieFacts } from '@/features/movies/components/MovieFacts'
+import { TrailerPlayer } from '@/features/movies/components/TrailerPlayer'
+import { WhereToWatch } from '@/features/streaming/components/WhereToWatch'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
-import { TmdbApiError } from '@/services/tmdb'
-import { formatRuntime, getReleaseYear, getYoutubeTrailerKey } from '@/utils/movie'
+import { cn } from '@/lib/utils'
+import { TmdbApiError, WATCH_REGION } from '@/services/tmdb'
+import { formatReleaseDate, formatRuntime, getYoutubeTrailerKey } from '@/utils/movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
 import { MovieDetailsSkeleton } from './MovieDetailsSkeleton'
 
+const MAX_CAST = 14
+
+const STATUS_LABELS: Record<string, string> = {
+  Rumored: 'Rumor',
+  Planned: 'Planejado',
+  'In Production': 'Em produção',
+  'Post Production': 'Em pós-produção',
+  Canceled: 'Cancelado',
+}
+
+function BackButton() {
+  const navigate = useNavigate()
+  const { key } = useLocation()
+
+  return (
+    <button
+      type="button"
+      onClick={() => (key === 'default' ? navigate('/') : navigate(-1))}
+      className="inline-flex h-10 items-center gap-2 self-start rounded-md bg-bg/70 px-3.5 text-[15px] font-semibold backdrop-blur-sm transition-colors hover:bg-bg"
+    >
+      <ArrowLeft className="size-4" />
+      Voltar
+    </button>
+  )
+}
+
 export function MovieDetailsPage() {
   const { id } = useParams()
   const movieId = Number(id)
-  const { data, isLoading, isError, error } = useMovieDetails({
-    movieId,
-    enabled: Number.isFinite(movieId) && movieId > 0,
-  })
-
-  if (!Number.isFinite(movieId) || movieId <= 0) {
-    return <div className="glass rounded-2xl p-6 text-sm text-white/80">Filme inválido.</div>
-  }
+  const isValidId = Number.isInteger(movieId) && movieId > 0
+  const { data, isLoading, error, refetch } = useMovieDetails({ movieId, enabled: isValidId })
 
   if (isLoading) return <MovieDetailsSkeleton />
 
-  if (isError || !data) {
+  if (!isValidId || (error instanceof TmdbApiError && error.status === 404)) {
     return (
-      <div className="space-y-4">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm text-white/70 transition hover:text-white"
-        >
-          <ArrowLeft className="size-4" />
-          Voltar
+      <CurtainMessage
+        title="Filme não encontrado"
+        description="O link pode estar errado, ou o filme saiu do catálogo do TMDB."
+      >
+        <Link to="/explore" className={buttonVariants({ variant: 'inverted', size: 'lg' })}>
+          Explorar filmes
         </Link>
-        <div className="glass rounded-2xl border border-primary/30 p-6 text-sm text-white/80">
-          {error instanceof TmdbApiError
-            ? error.message
-            : 'Não foi possível carregar os detalhes do filme.'}
-        </div>
+      </CurtainMessage>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div className="container-page flex flex-col gap-10 pb-16 pt-6">
+        <BackButton />
+        <LoadError title="O filme não carregou" error={error} onRetry={() => void refetch()} />
       </div>
     )
   }
 
-  const backdrop = getTmdbImageUrl(data.backdrop_path, 'w1280')
   const poster = getTmdbImageUrl(data.poster_path, 'w500')
-  const year = getReleaseYear(data.release_date)
-  const runtime = formatRuntime(data.runtime)
   const trailerKey = getYoutubeTrailerKey(data.videos?.results)
-  const cast = (data.credits?.cast ?? []).slice(0, 12)
-  const recommendations = data.recommendations?.results?.slice(0, 12) ?? []
+  const cast = data.credits?.cast.slice(0, MAX_CAST) ?? []
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="space-y-10"
-    >
-      <div className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-8">
-        <div className="relative h-[46vh] min-h-[300px] w-full">
-          {backdrop ? (
-            <img src={backdrop} alt="" className="size-full object-cover" />
-          ) : (
-            <div className="size-full bg-white/5" />
+    <>
+      <section className="dark screen relative -mt-16 bg-bg text-fg">
+        <MovieBackdrop path={data.backdrop_path} />
+
+        <div
+          className={cn(
+            'container-page relative flex flex-col pt-20',
+            data.backdrop_path && 'min-h-[min(88svh,46rem)]',
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-bg/80 via-transparent to-transparent" />
+        >
+          <BackButton />
 
-          <div className="absolute left-4 top-4 sm:left-6 lg:left-8">
-            <Link
-              to="/"
-              className="glass inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-white/90 transition hover:bg-white/10"
-            >
-              <ArrowLeft className="size-4" />
-              Voltar
-            </Link>
-          </div>
+          <div
+            className={cn(
+              'mt-auto flex items-end gap-10 pb-10 pt-10 lg:pb-14',
+              data.backdrop_path && 'pt-[calc(var(--picture)*0.78-7.5rem)] lg:pt-10',
+            )}
+          >
+            {poster ? (
+              <img
+                src={poster}
+                alt={`Cartaz de ${data.title}`}
+                className="hidden aspect-[2/3] w-60 shrink-0 rounded-md object-cover lg:block"
+              />
+            ) : null}
 
-          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-              {poster ? (
-                <img
-                  src={poster}
-                  alt={data.title}
-                  className="hidden w-36 shrink-0 rounded-2xl shadow-glow ring-1 ring-white/15 sm:block md:w-44"
-                />
-              ) : null}
-
-              <div className="min-w-0 space-y-3">
-                <p className="text-xs font-medium tracking-[0.2em] text-white/60">FILME</p>
-                <h1 className="text-balance text-3xl font-semibold tracking-tight text-white md:text-5xl">
-                  {data.title}
-                </h1>
-                {data.tagline ? (
-                  <p className="text-sm italic text-white/70 md:text-base">{data.tagline}</p>
-                ) : null}
-
-                <div className="flex flex-wrap items-center gap-2 text-sm text-white/75">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">
-                    <Star className="size-3.5 fill-primary text-primary" />
-                    {data.vote_average.toFixed(1)}
-                    <span className="text-white/50">({data.vote_count.toLocaleString()})</span>
-                  </span>
-                  <span>{year}</span>
-                  {runtime ? <span>· {runtime}</span> : null}
-                  {data.status ? <span>· {data.status}</span> : null}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {data.genres.map((genre) => (
-                    <span
-                      key={genre.id}
-                      className="rounded-full bg-white/5 px-3 py-1 text-xs text-white/80 ring-1 ring-white/10"
-                    >
-                      {genre.name}
-                    </span>
-                  ))}
-                </div>
-
-                <MovieSaveActions movie={data} showLabel className="pt-1" />
+            <div className="min-w-0">
+              <h1
+                className={cn(
+                  'display max-w-3xl',
+                  data.title.length > 24
+                    ? 'text-[clamp(2.5rem,min(6vw,10svh),4.5rem)]'
+                    : 'text-[clamp(3rem,min(7vw,13svh),6rem)]',
+                )}
+              >
+                {data.title}
+              </h1>
+              {data.tagline ? <p className="mt-3 text-lg text-fg/85">{data.tagline}</p> : null}
+              <MovieFacts
+                rating={data.vote_average}
+                facts={[
+                  formatReleaseDate(data.release_date),
+                  formatRuntime(data.runtime),
+                  data.genres.map((genre) => genre.name).join(', '),
+                  STATUS_LABELS[data.status],
+                ]}
+                className="mt-4"
+              />
+              <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-fg/85">
+                {data.overview || 'Este filme ainda não tem sinopse em português.'}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <FavoriteButton movie={data} showLabel />
+                <WatchlistButton movie={data} showLabel />
+                <DiaryButton movie={data} />
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      {trailerKey ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">Trailer</h2>
-          <div className="aspect-video overflow-hidden rounded-2xl ring-1 ring-white/10 shadow-glow">
-            <iframe
-              title={`Trailer — ${data.title}`}
-              src={`https://www.youtube.com/embed/${trailerKey}?rel=0`}
-              className="size-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
-        </section>
-      ) : null}
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-white">Sinopse</h2>
-        <p className="max-w-3xl text-pretty text-sm leading-relaxed text-white/75 md:text-base">
-          {data.overview || 'Sinopse indisponível.'}
-        </p>
       </section>
 
-      {cast.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">Elenco</h2>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {cast.map((person) => {
-              const profile = getTmdbImageUrl(person.profile_path, 'w185')
-              return (
-                <div
-                  key={person.id}
-                  className="w-28 shrink-0 rounded-2xl bg-white/[0.03] p-2 ring-1 ring-white/10"
-                >
-                  <div className="aspect-[2/3] overflow-hidden rounded-xl bg-white/5">
-                    {profile ? (
-                      <img
-                        src={profile}
-                        alt={person.name}
-                        className="size-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : null}
-                  </div>
-                  <p className="mt-2 truncate text-xs font-medium text-white">{person.name}</p>
-                  <p className="truncate text-[11px] text-white/60">{person.character}</p>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      ) : null}
+      <div className="space-y-14 py-12 lg:space-y-20 lg:py-16">
+        <MovieDiary movieId={data.id} className="container-page" />
 
-      {recommendations.length > 0 ? (
-        <MovieRow title="Recomendações">
-          {recommendations.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} />
-          ))}
-        </MovieRow>
-      ) : null}
-    </motion.div>
+        <div
+          className={cn(
+            'container-page grid gap-12',
+            trailerKey && 'lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-16',
+          )}
+        >
+          <WhereToWatch options={data['watch/providers']?.results[WATCH_REGION]} />
+          {trailerKey ? (
+            <TrailerPlayer key={trailerKey} videoKey={trailerKey} title={data.title} />
+          ) : null}
+        </div>
+
+        <div className="container-page">
+          <BillingBlock credits={data.credits} />
+        </div>
+
+        {cast.length > 0 ? <CastRow cast={cast} /> : null}
+
+        <MovieCarouselSection
+          title="Recomendações"
+          movies={data.recommendations?.results}
+          isLoading={false}
+          isError={false}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    </>
   )
 }

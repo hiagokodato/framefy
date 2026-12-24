@@ -1,10 +1,8 @@
-// Proxy da API do TMDB (Vercel Function): o token fica só no servidor e nunca vai para o bundle do navegador.
-// GET /api/tmdb/<caminho>?<query> → https://api.themoviedb.org/3/<caminho>?<query>
-
 declare const process: { env: Record<string, string | undefined> }
 
 const TMDB_BASE = 'https://api.themoviedb.org/3'
 const SAFE_PATH = /^[a-z0-9/_-]{1,200}$/i
+const OWN_PARAMS = ['api_key', 'path']
 
 export async function GET(request: Request): Promise<Response> {
   const readToken = process.env.TMDB_READ_TOKEN?.trim()
@@ -14,14 +12,14 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const url = new URL(request.url)
-  const path = url.pathname.replace(/^\/api\/tmdb\/?/, '')
-  if (!SAFE_PATH.test(path) || path.includes('..')) {
+  const path = url.pathname.replace(/^\/api\/tmdb\/?/, '') || (url.searchParams.get('path') ?? '')
+  if (!SAFE_PATH.test(path)) {
     return Response.json({ status_message: 'Caminho inválido.' }, { status: 400 })
   }
 
   const target = new URL(`${TMDB_BASE}/${path}`)
   url.searchParams.forEach((value, key) => {
-    if (key !== 'api_key') target.searchParams.set(key, value)
+    if (!OWN_PARAMS.includes(key)) target.searchParams.set(key, value)
   })
   if (!readToken && apiKey) target.searchParams.set('api_key', apiKey)
 

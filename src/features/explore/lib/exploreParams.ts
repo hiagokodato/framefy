@@ -1,8 +1,12 @@
 import type { DiscoverFilters, DiscoverSortBy } from '@/types/tmdb/discover'
 
+export type ExploreFilters = Omit<DiscoverFilters, 'providerIds'> & {
+  onlyMine?: boolean
+}
+
 const DEFAULT_SORT: DiscoverSortBy = 'popularity.desc'
 
-export function parseExploreSearchParams(params: URLSearchParams): DiscoverFilters {
+export function parseExploreSearchParams(params: URLSearchParams): ExploreFilters {
   const genreIds =
     params
       .get('genres')
@@ -26,11 +30,12 @@ export function parseExploreSearchParams(params: URLSearchParams): DiscoverFilte
     year: Number.isFinite(year) && year! > 0 ? year : undefined,
     minRating: Number.isFinite(minRating) && minRating! > 0 ? minRating : undefined,
     sortBy,
+    onlyMine: params.get('mine') === '1',
     page: Number.isFinite(page) && page! > 0 ? page : 1,
   }
 }
 
-export function buildExploreSearchParams(filters: DiscoverFilters): URLSearchParams {
+export function buildExploreSearchParams(filters: ExploreFilters): URLSearchParams {
   const params = new URLSearchParams()
 
   if (filters.genreIds.length > 0) {
@@ -47,6 +52,10 @@ export function buildExploreSearchParams(filters: DiscoverFilters): URLSearchPar
 
   if (filters.sortBy !== DEFAULT_SORT) {
     params.set('sort', filters.sortBy)
+  }
+
+  if (filters.onlyMine) {
+    params.set('mine', '1')
   }
 
   if (filters.page && filters.page > 1) {

@@ -4,7 +4,6 @@ import path from 'node:path'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Lido só no Node (dev server): sem prefixo VITE_, o token nunca entra no bundle.
   const env = loadEnv(mode, process.cwd(), '')
   const readToken = env.TMDB_READ_TOKEN?.trim()
   const apiKey = env.TMDB_API_KEY?.trim()
@@ -17,7 +16,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      // No dev, faz o papel da Vercel Function api/tmdb: injeta o token no servidor.
       proxy: {
         '/api/tmdb': {
           target: 'https://api.themoviedb.org',

@@ -1,28 +1,44 @@
+import { Bookmark, Dices } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+import { buttonVariants } from '@/components/ui/button-variants'
+import { PageHeader } from '@/components/ui/page-header'
+import { SavedMoviesEmptyState } from '@/features/library/components/SavedMoviesEmptyState'
 import { SavedMoviesGrid } from '@/features/library/components/SavedMoviesGrid'
 import { useWatchlistStore } from '@/stores/watchlistStore'
+import { formatCount } from '@/utils/movie'
 
 export function WatchlistPage() {
   const movies = useWatchlistStore((state) => state.items)
+  const isEmpty = movies.length === 0
 
   return (
-    <div className="space-y-6">
-      <div className="glass rounded-2xl p-6">
-        <h1 className="text-xl font-semibold text-fg">Minha lista</h1>
-        <p className="mt-1 text-sm text-fg/70">
-          Filmes que você quer assistir depois. Salvos neste dispositivo.
-        </p>
-        {movies.length > 0 ? (
-          <p className="mt-2 text-xs text-fg/50">
-            {movies.length} {movies.length === 1 ? 'filme' : 'filmes'}
-          </p>
+    <div className="container-page pb-16 pt-6 lg:pt-10">
+      <PageHeader
+        title="Minha lista"
+        description={
+          isEmpty
+            ? 'Os filmes que você quer ver ficam aqui.'
+            : `${formatCount(movies.length, 'filme salvo', 'filmes salvos')} neste aparelho.`
+        }
+      >
+        {movies.length > 1 ? (
+          <Link to="/roulette" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
+            <Dices className="size-5" />
+            Sortear um filme
+          </Link>
         ) : null}
-      </div>
+      </PageHeader>
 
-      <SavedMoviesGrid
-        movies={movies}
-        emptyTitle="Sua lista está vazia"
-        emptyDescription="Use o ícone de marcador em um filme para montar sua watchlist."
-      />
+      {isEmpty ? (
+        <SavedMoviesEmptyState
+          icon={Bookmark}
+          title="Sua lista está vazia"
+          description="Toque no marcador de um filme para guardar aqui."
+        />
+      ) : (
+        <SavedMoviesGrid movies={movies} />
+      )}
     </div>
   )
 }

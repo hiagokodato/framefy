@@ -1,23 +1,20 @@
-import { Menu, MoonStar, Search, Sun } from 'lucide-react'
+import { Menu, Search } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { NAV_LINKS } from '@/components/navigation/navLinks'
+import { ThemeMenu } from '@/components/navigation/ThemeMenu'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { LogoMark } from '@/components/ui/logo-mark'
 import { SearchAutocomplete } from '@/features/search/components/SearchAutocomplete'
 import { useIsScrolled } from '@/hooks/useIsScrolled'
-import { useThemeMode } from '@/hooks/useThemeMode'
 import { cn } from '@/lib/utils'
-import { useThemeStore } from '@/stores/themeStore'
 
 type AppNavbarProps = {
   onOpenMobileNav: () => void
 }
 
 export function AppNavbar({ onOpenMobileNav }: AppNavbarProps) {
-  const mode = useThemeMode()
-  const toggleTheme = useThemeStore((s) => s.toggle)
   const isScrolled = useIsScrolled()
 
   return (
@@ -61,9 +58,7 @@ export function AppNavbar({ onOpenMobileNav }: AppNavbarProps) {
           >
             <Search className="size-5" />
           </Link>
-          <Button size="icon" variant="ghost" aria-label="Alternar tema" onClick={toggleTheme}>
-            {mode === 'dark' ? <MoonStar className="size-5" /> : <Sun className="size-5" />}
-          </Button>
+          <ThemeMenu />
           <Button
             className="lg:hidden"
             size="icon"

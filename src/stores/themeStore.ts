@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { syncTabs } from '@/lib/syncTabs'
 import { applyThemeClass, resolveTheme, type ThemeMode, type ThemePreference } from '@/utils/theme'
 
 export type { ThemeMode, ThemePreference }
@@ -8,18 +9,13 @@ export type { ThemeMode, ThemePreference }
 type ThemeState = {
   preference: ThemePreference
   setPreference: (preference: ThemePreference) => void
-  toggle: () => void
 }
 
 export const useThemeStore = create<ThemeState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       preference: 'system',
       setPreference: (preference) => set({ preference }),
-      toggle: () => {
-        const resolved = resolveTheme(get().preference)
-        set({ preference: resolved === 'dark' ? 'light' : 'dark' })
-      },
     }),
     {
       name: 'framefy.theme',
@@ -37,3 +33,5 @@ export const useThemeStore = create<ThemeState>()(
     },
   ),
 )
+
+syncTabs(useThemeStore)

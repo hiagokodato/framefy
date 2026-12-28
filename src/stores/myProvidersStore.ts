@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { syncTabs } from '@/lib/syncTabs'
+
 type MyProvidersState = {
   ids: number[]
   toggle: (id: number) => void
@@ -18,3 +20,5 @@ export const useMyProvidersStore = create<MyProvidersState>()(
     { name: 'framefy.providers' },
   ),
 )
+
+syncTabs(useMyProvidersStore)

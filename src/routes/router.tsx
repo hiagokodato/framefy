@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 
 import { RootLayout } from '@/layouts/RootLayout'
+import { RootErrorPage } from '@/pages/errors/RootErrorPage'
 import {
   DiaryPage,
   ExplorePage,
@@ -9,7 +10,6 @@ import {
   MoodPage,
   MovieDetailsPage,
   NotFoundPage,
-  RootErrorPage,
   RoulettePage,
   SearchPage,
   WatchlistPage,

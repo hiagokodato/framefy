@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { DatabaseBackup, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 
@@ -81,6 +81,22 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
                 </NavLink>
               ))}
             </nav>
+
+            <div className="mt-4 border-t border-border pt-4">
+              <NavLink
+                to="/data"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-md py-2.5 text-lg font-medium transition-colors',
+                    isActive ? 'text-fg' : 'text-muted hover:text-fg',
+                  )
+                }
+              >
+                <DatabaseBackup className="size-5" />
+                Seus dados
+              </NavLink>
+            </div>
           </motion.aside>
         </>
       ) : null}

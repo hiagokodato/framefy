@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { RootLayout } from '@/layouts/RootLayout'
 import { RootErrorPage } from '@/pages/errors/RootErrorPage'
 import {
+  DataPage,
   DiaryPage,
   ExplorePage,
   FavoritesPage,
@@ -51,6 +52,10 @@ export const router = createBrowserRouter([
       {
         path: '/diary',
         element: <DiaryPage />,
+      },
+      {
+        path: '/data',
+        element: <DataPage />,
       },
       {
         path: '/movie/:id',

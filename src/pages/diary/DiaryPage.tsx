@@ -1,4 +1,4 @@
-import { Search, Ticket } from 'lucide-react'
+import { DatabaseBackup, Search, Ticket } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -35,10 +35,16 @@ export function DiaryPage() {
         }
       >
         {isEmpty ? null : (
-          <Link to="/search" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
-            <Search className="size-5" />
-            Buscar um filme
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/data" className={buttonVariants({ size: 'lg' })}>
+              <DatabaseBackup className="size-5" />
+              Fazer backup
+            </Link>
+            <Link to="/search" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
+              <Search className="size-5" />
+              Buscar um filme
+            </Link>
+          </div>
         )}
       </PageHeader>
 

@@ -1,5 +1,7 @@
 import type { DiaryEntry } from '@/types/diary'
 
+export const MAX_NOTE_LENGTH = 1000
+
 export type DiaryMonth = {
   month: string
   entries: DiaryEntry[]

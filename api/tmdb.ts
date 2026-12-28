@@ -1,7 +1,16 @@
 declare const process: { env: Record<string, string | undefined> }
 
 const TMDB_BASE = 'https://api.themoviedb.org/3'
-const SAFE_PATH = /^[a-z0-9/_-]{1,200}$/i
+// Only the TMDB endpoints the app calls, so the proxy cannot be used as an open TMDB API.
+const ALLOWED_PATHS = [
+  /^discover\/movie$/,
+  /^search\/movie$/,
+  /^genre\/movie\/list$/,
+  /^watch\/providers\/movie$/,
+  /^movie\/now_playing$/,
+  /^trending\/movie\/(day|week)$/,
+  /^movie\/\d{1,10}(\/videos)?$/,
+]
 const OWN_PARAMS = ['api_key', 'path']
 
 export async function GET(request: Request): Promise<Response> {
@@ -12,9 +21,12 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const url = new URL(request.url)
-  const path = url.pathname.replace(/^\/api\/tmdb\/?/, '') || (url.searchParams.get('path') ?? '')
-  if (!SAFE_PATH.test(path)) {
-    return Response.json({ status_message: 'Caminho inválido.' }, { status: 400 })
+  const path = (
+    url.pathname.replace(/^\/api\/tmdb\/?/, '') ||
+    (url.searchParams.get('path') ?? '')
+  ).replace(/^\/+|\/+$/g, '')
+  if (!ALLOWED_PATHS.some((pattern) => pattern.test(path))) {
+    return Response.json({ status_message: 'Caminho não permitido.' }, { status: 403 })
   }
 
   const target = new URL(`${TMDB_BASE}/${path}`)

@@ -24,6 +24,9 @@ export const WatchlistPage = lazy(() =>
 export const DiaryPage = lazy(() =>
   import('@/pages/diary/DiaryPage').then((module) => ({ default: module.DiaryPage })),
 )
+export const DataPage = lazy(() =>
+  import('@/pages/data/DataPage').then((module) => ({ default: module.DataPage })),
+)
 export const MovieDetailsPage = lazy(() =>
   import('@/pages/movie/MovieDetailsPage').then((module) => ({ default: module.MovieDetailsPage })),
 )

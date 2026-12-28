@@ -4,13 +4,12 @@ import { useId, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { StarRatingInput } from '@/features/diary/components/StarRatingInput'
+import { MAX_NOTE_LENGTH } from '@/features/diary/lib/diaryEntries'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import type { DiaryEntry } from '@/types/diary'
 import { toSavedMovie, type SaveableMovie } from '@/types/saved-movie'
 import { getToday } from '@/utils/date'
-
-const MAX_NOTE_LENGTH = 1000
 
 type DiaryFormProps = {
   movie: SaveableMovie

@@ -14,6 +14,8 @@ Movie discovery app (portfolio) inspired by Netflix / Letterboxd, powered by **T
 - **Roulette** (`/roulette`) that picks a movie from your watchlist, with runtime, mood and streaming filters
 - **Diary** (`/diary`) with the date, your rating in half stars and a note for every movie you watch
 - **Favorites** and **Watchlist** persisted on-device (Zustand + localStorage)
+- **Your data** (`/data`) with a JSON backup you can download and restore on any device; restoring adds to what is already saved
+- **Installable app (PWA)** that opens without internet, with the diary and your lists
 - **Light/Dark/System** theme support
 
 ## Tech stack
@@ -74,6 +76,7 @@ npm run lint
 
 - Favorites, watchlist, diary and your streaming services are stored in **localStorage** (`framefy.favorites`, `framefy.watchlist`, `framefy.diary`, `framefy.providers`).
 - Authentication (Supabase) is intentionally **not implemented yet** and can be added later to sync data across devices.
+- The service worker (`src/service-worker.js`) is a template: at build time `plugins/serviceWorker.ts` writes `dist/sw.js` with the list of built files and a hash of their contents, so every deploy ships a new worker. It only runs in production builds.
 
 ## Credits
 

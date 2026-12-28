@@ -1,6 +1,6 @@
 import { motion, MotionConfig } from 'framer-motion'
 import { Suspense, useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 
 import { AppNavbar } from '@/components/navigation/AppNavbar'
 import { MobileNavDrawer } from '@/components/navigation/MobileNavDrawer'
@@ -43,22 +43,32 @@ export function RootLayout() {
         </Suspense>
 
         <footer className="border-t border-border">
-          <div className="container-page flex flex-col items-start gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-            <a
-              href="https://www.themoviedb.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded"
-            >
-              <img
-                src="/tmdb-logo.svg"
-                alt="TMDB — The Movie Database"
-                width={273}
-                height={36}
-                className="h-3.5 w-auto"
-              />
-            </a>
-            <p>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
+          <div className="container-page py-8 text-sm text-muted">
+            <nav aria-label="Rodapé">
+              <Link
+                to="/data"
+                className="rounded font-medium text-fg/80 transition-colors hover:text-fg"
+              >
+                Seus dados e backup
+              </Link>
+            </nav>
+            <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded"
+              >
+                <img
+                  src="/tmdb-logo.svg"
+                  alt="TMDB — The Movie Database"
+                  width={273}
+                  height={36}
+                  className="h-3.5 w-auto"
+                />
+              </a>
+              <p>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
+            </div>
           </div>
         </footer>
         <ScrollRestoration />

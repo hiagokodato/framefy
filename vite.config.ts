@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
+import { serviceWorker } from './plugins/serviceWorker.ts'
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -9,10 +11,10 @@ export default defineConfig(({ mode }) => {
   const apiKey = env.TMDB_API_KEY?.trim()
 
   return {
-    plugins: [react()],
+    plugins: [react(), serviceWorker(path.resolve(import.meta.dirname, 'src/service-worker.js'))],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {

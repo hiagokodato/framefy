@@ -27,6 +27,7 @@ Movie discovery app (portfolio) inspired by Netflix / Letterboxd, powered by **T
 - Axios
 - Zustand
 - Framer Motion
+- Vitest + jsdom
 - ESLint + Prettier
 
 ## Getting started
@@ -70,7 +71,25 @@ npm run dev
 npm run build
 npm run preview
 npm run lint
+npm run format:check
+npm test
+npm run test:watch
 ```
+
+`npm run lint` fails on warnings too, and `npm run format:check` on files Prettier would change (`npm run format` fixes them).
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm run lint`, `npm run format:check`, `npm test` and `npm run build` on Node 26 for every pull request and every push to `main`.
+
+## Tests
+
+Unit tests use Vitest. `npm test` runs them once, `npm run test:watch` again on every change.
+
+- A test sits next to the file it covers, as `name.test.ts`. The tests of `api/` and `plugins/` are in `test/`, because Vercel deploys every file in `api/` as a function.
+- Tests run in Node. A file that needs the browser (DOM, `localStorage`, events) starts with `// @vitest-environment jsdom`.
+- Tests always run in Brazil's time zone (set in `vite.config.ts`), so a date read as UTC, which is the day before there, fails them on any machine.
+- `src/test/fixtures.ts` has sample movies and diary entries to build test data from.
 
 ## Notes
 

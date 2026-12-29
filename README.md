@@ -13,9 +13,12 @@ Movie discovery app (portfolio) inspired by Netflix / Letterboxd, powered by **T
 - **Where to watch** in Brazil for each movie, plus an Explore filter for the streaming services you subscribe to
 - **Roulette** (`/roulette`) that picks a movie from your watchlist, with runtime, mood and streaming filters
 - **Diary** (`/diary`) with the date, your rating in half stars and a note for every movie you watch
+- **Year in review** (`/diary?tab=recap`) with the hours, genres and ratings of each year in the diary, and an image to share or download
 - **Favorites** and **Watchlist** persisted on-device (Zustand + localStorage)
+- **Recommended movies** (`/favorites?tab=recommended`) based on your favorites, without the ones you already saw or saved
 - **Your data** (`/data`) with a JSON backup you can download and restore on any device; restoring adds to what is already saved
-- **Installable app (PWA)** that opens without internet, with the diary and your lists
+- **Installable app (PWA)** that opens without internet, with the diary and your lists. On iPhone and iPad, which have no system back button, it shows its own in the top bar
+- **Link previews**: a movie link sent on WhatsApp, LinkedIn or Discord shows a scene from the movie, its title and its synopsis
 - **Light/Dark/System** theme support
 
 ## Tech stack
@@ -64,6 +67,19 @@ npm run dev
 
 `vercel.json` sends every `/api/tmdb/*` request to `api/tmdb.ts` and serves `index.html` for all other routes, so links such as `/movie/550` can be opened directly.
 
+## Link previews
+
+Apps such as WhatsApp and LinkedIn build a link preview from the `og:` tags of the page, without running JavaScript.
+
+- **Movie pages:** `vercel.json` recognizes these apps by their user agent and sends them to `api/movie-page.ts`, which answers with the same `index.html`, plus the title, synopsis and image of the movie. People always get the static page.
+- **Every other page:** the tags in `index.html` and the image `public/og-image.jpg`. The image needs a full address, so change `og:image` in `index.html` if the site moves to another domain.
+
+The rule only works on Vercel. To see what an app gets after a deploy:
+
+```bash
+curl -A WhatsApp https://framefy-psi.vercel.app/movie/550
+```
+
 ## Scripts
 
 ```bash
@@ -95,6 +111,7 @@ Unit tests use Vitest. `npm test` runs them once, `npm run test:watch` again on 
 ## Notes
 
 - Favorites, watchlist, diary and your streaming services are stored in **localStorage** (`framefy.favorites`, `framefy.watchlist`, `framefy.diary`, `framefy.providers`).
+- The year in review image is drawn in the browser (`src/features/recap/lib/renderRecapImage.ts`), without a server. Its posters are requested with `?canvas` at the end of the address: the copies cached by the rest of the site have no CORS headers, so the browser would refuse to draw them.
 - Authentication (Supabase) is intentionally **not implemented yet** and can be added later to sync data across devices.
 - The service worker (`src/service-worker.js`) is a template: at build time `plugins/serviceWorker.ts` writes `dist/sw.js` with the list of built files and a hash of their contents, so every deploy ships a new worker. It only runs in production builds.
 

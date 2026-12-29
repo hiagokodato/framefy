@@ -5,7 +5,6 @@ import type { MovieDetailsResponse } from '@/types/tmdb/movie'
 
 type CountryReleases = NonNullable<MovieDetailsResponse['release_dates']>['results'][number]
 
-// TMDB release types: 1 premiere event, 2 limited, 3 theatrical, 4 digital, 5 physical, 6 TV.
 function brazil(...releases: [type: number, date: string][]): CountryReleases {
   return {
     iso_3166_1: 'BR',

@@ -7,6 +7,11 @@ export function getReleaseYear(releaseDate: string | undefined): string | null {
   return releaseDate?.slice(0, 4) || null
 }
 
+export function formatTitleWithYear(title: string, releaseDate: string | undefined): string {
+  const year = getReleaseYear(releaseDate)
+  return year ? `${title} (${year})` : title
+}
+
 export function isLongTitle(title: string): boolean {
   return title.length > LONG_TITLE_LENGTH
 }

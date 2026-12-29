@@ -24,8 +24,6 @@ function writeDeviceData(data: DeviceData) {
   useMyProvidersStore.setState({ ids: data.providers })
 }
 
-// Saves the merged data through the stores, so it is written to localStorage and reaches other
-// open tabs like any other change.
 export function restoreToDevice(incoming: DeviceData): DeviceDataCounts {
   const current = readDeviceData()
   const { data, added } = mergeDeviceData(current, incoming)

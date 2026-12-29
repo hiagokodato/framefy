@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 
-// The image server is read once, when the module loads, so each test loads it again.
 async function loadWithImageServer(value: string | undefined) {
   vi.stubEnv('VITE_TMDB_IMAGE_BASE_URL', value)
   vi.resetModules()

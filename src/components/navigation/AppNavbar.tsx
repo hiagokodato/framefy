@@ -1,12 +1,14 @@
-import { Menu, Search } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { ChevronLeft, Menu, Search } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 import { NAV_LINKS } from '@/components/navigation/navLinks'
 import { ThemeMenu } from '@/components/navigation/ThemeMenu'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { LogoMark } from '@/components/ui/logo-mark'
+import { lacksSystemBackButton } from '@/features/pwa/lib/platform'
 import { SearchAutocomplete } from '@/features/search/components/SearchAutocomplete'
+import { useGoBack } from '@/hooks/useGoBack'
 import { useIsScrolled } from '@/hooks/useIsScrolled'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +18,9 @@ type AppNavbarProps = {
 
 export function AppNavbar({ onOpenMobileNav }: AppNavbarProps) {
   const isScrolled = useIsScrolled()
+  const goBack = useGoBack()
+  const { pathname } = useLocation()
+  const hasBackButton = pathname !== '/' && lacksSystemBackButton()
 
   return (
     <header
@@ -25,9 +30,19 @@ export function AppNavbar({ onOpenMobileNav }: AppNavbarProps) {
       )}
     >
       <div className="container-page flex h-16 items-center gap-4 lg:gap-5 xl:gap-8">
+        {hasBackButton ? (
+          <Button
+            variant="ghost"
+            onClick={goBack}
+            className="-ml-2 gap-1 pl-1 pr-2 text-base text-fg"
+          >
+            <ChevronLeft className="size-6" />
+            Voltar
+          </Button>
+        ) : null}
         <Link to="/" className="flex items-center gap-2.5 rounded-md">
           <LogoMark className="size-8" />
-          <span className="display text-[1.75rem]">Framefy</span>
+          <span className={cn('display text-[1.75rem]', hasBackButton && 'sr-only')}>Framefy</span>
         </Link>
 
         <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">

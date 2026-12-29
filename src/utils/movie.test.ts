@@ -5,6 +5,7 @@ import {
   formatRating,
   formatReleaseDate,
   formatRuntime,
+  formatTitleWithYear,
   getReleaseYear,
   isUnreleased,
 } from '@/utils/movie'
@@ -20,8 +21,19 @@ describe('getReleaseYear', () => {
   })
 })
 
+describe('formatTitleWithYear', () => {
+  it('tells apart movies with the same title', () => {
+    expect(formatTitleWithYear('Duna', '1984-12-14')).toBe('Duna (1984)')
+    expect(formatTitleWithYear('Duna', '2021-09-15')).toBe('Duna (2021)')
+  })
+
+  it('shows only the title when the date is unknown', () => {
+    expect(formatTitleWithYear('Duna', '')).toBe('Duna')
+    expect(formatTitleWithYear('Duna', undefined)).toBe('Duna')
+  })
+})
+
 describe('formatReleaseDate', () => {
-  // The tests run in Brazil's time zone (vite.config.ts), where UTC midnight is the day before.
   it('shows the day of the release, not the day before', () => {
     expect(formatReleaseDate('2024-05-01', 'short')).toBe('01/05/2024')
   })

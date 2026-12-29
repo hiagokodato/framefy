@@ -18,7 +18,6 @@ function page(results: Movie[], overrides: Partial<PaginatedResponse<Movie>> = {
   return { page: 1, results, total_pages: 1, total_results: results.length, ...overrides }
 }
 
-// The query parameters of the last request to TMDB.
 const sentParams = () => get.mock.lastCall?.[1]?.params
 
 const popular: DiscoverFilters = { genreIds: [], sortBy: 'popularity.desc' }
@@ -104,7 +103,6 @@ describe('discoverMovies', () => {
     })
   })
 
-  // A movie with few votes can have any rating, so lists that trust the rating ask for more.
   it.each<[string, Partial<DiscoverFilters>, number]>([
     ['the lowest count given', { sortBy: 'vote_average.desc', minVotes: 50 }, 50],
     ['the best rated of all', { sortBy: 'vote_average.desc' }, 5000],

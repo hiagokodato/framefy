@@ -7,7 +7,6 @@ function fakeStore(name: string) {
   return { persist: { getOptions: () => ({ name }), rehydrate: vi.fn() } }
 }
 
-// What the browser fires in this tab when another tab of the site changes localStorage.
 const saveInAnotherTab = (key: string) => window.dispatchEvent(new StorageEvent('storage', { key }))
 
 describe('syncTabs', () => {

@@ -13,12 +13,14 @@ import {
 } from '@/features/explore/lib/exploreParams'
 import { useActiveProviderIds } from '@/hooks/useActiveProviderIds'
 import type { DiscoverFiltersBase } from '@/hooks/useDiscoverMoviesInfinite'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import type { DiscoverSortBy } from '@/types/tmdb/discover'
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = useMemo(() => parseExploreSearchParams(searchParams), [searchParams])
   const providerIds = useActiveProviderIds(filters.onlyMine)
+  usePageTitle(filters.upcoming ? 'Em breve' : 'Explorar')
 
   const discoverFilters: DiscoverFiltersBase = {
     genreIds: filters.genreIds,

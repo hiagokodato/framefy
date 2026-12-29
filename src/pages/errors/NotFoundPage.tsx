@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom'
 
 import { buttonVariants } from '@/components/ui/button-variants'
 import { CurtainMessage } from '@/components/ui/curtain-message'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function NotFoundPage() {
+  usePageTitle('Página não encontrada')
+
   return (
     <CurtainMessage
       title="Página não encontrada"

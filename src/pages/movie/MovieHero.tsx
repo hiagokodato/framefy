@@ -34,7 +34,9 @@ export function MovieHero({ movie }: { movie: MovieDetailsResponse }) {
           movie.backdrop_path && 'min-h-[min(88svh,46rem)]',
         )}
       >
-        <BackButton />
+        <div className="h-10">
+          <BackButton />
+        </div>
 
         <div
           className={cn(

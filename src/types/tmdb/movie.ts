@@ -34,7 +34,7 @@ export type MovieDetails = Movie & {
 
 export type MovieSummary = {
   runtime: number | null
-  genreIds: number[]
+  genres: Genre[]
   watchOptions?: WatchOptions
 }
 

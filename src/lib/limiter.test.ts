@@ -10,7 +10,6 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
-// Lets every promise callback that is ready run.
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('createLimiter', () => {

@@ -5,6 +5,7 @@ import { InlineError } from '@/components/ui/inline-error'
 import { SavedMoviesEmptyState } from '@/features/library/components/SavedMoviesEmptyState'
 import { RouletteFiltersBar } from '@/features/roulette/components/RouletteFiltersBar'
 import { RouletteGame } from '@/features/roulette/components/RouletteGame'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useRoulettePool } from '@/hooks/useRoulettePool'
 import { useRouletteStore } from '@/stores/rouletteStore'
 
@@ -57,6 +58,7 @@ function EmptyPool({ total, pendingCount, failedCount }: EmptyPoolProps) {
 }
 
 export function RoulettePage() {
+  usePageTitle('Roleta')
   const { maxRuntime, moodId, onlyMine } = useRouletteStore()
   const { movies, total, pendingCount, failedCount, retryFailed } = useRoulettePool()
 

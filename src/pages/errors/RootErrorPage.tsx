@@ -1,7 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { CurtainMessage } from '@/components/ui/curtain-message'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function RootErrorPage() {
+  usePageTitle('Algo deu errado')
+
   return (
     <CurtainMessage
       title="Algo deu errado"

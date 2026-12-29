@@ -13,7 +13,6 @@ import { diaryEntry, savedMovie } from '@/test/fixtures'
 
 const NOT_A_BACKUP = 'Este arquivo não é um backup do Framefy.'
 
-// The text of a backup file holding the given fields, with a valid header unless they replace it.
 function backupText(fields: Record<string, unknown>): string {
   return JSON.stringify({
     app: 'framefy',
@@ -161,7 +160,6 @@ describe('parseBackupFile', () => {
     ])
   })
 
-  // Images are loaded from TMDB by path, so anything else could load an image from another site.
   it.each([
     'https://example.com/pixel.png',
     '//example.com/pixel.png',

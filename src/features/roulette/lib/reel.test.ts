@@ -17,7 +17,6 @@ const movies = [savedMovie(1), savedMovie(2), savedMovie(3), savedMovie(4)]
 
 const ids = (reel: ReelItem[]) => reel.map((item) => item?.id ?? null)
 
-// The roulette animates the reel to the card at this index, which is where the winner must be.
 const stopIndex = (reel: ReelItem[]) => reel.length - 1 - REEL_SIDE_COUNT
 
 describe('getReelOffset', () => {

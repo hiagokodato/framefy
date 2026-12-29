@@ -2,8 +2,11 @@ import { PageHeader } from '@/components/ui/page-header'
 import { BackupActions } from '@/features/backup/components/BackupActions'
 import { DeviceDataSummary } from '@/features/backup/components/DeviceDataSummary'
 import { InstallApp } from '@/features/pwa/components/InstallApp'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function DataPage() {
+  usePageTitle('Seus dados')
+
   return (
     <div className="container-page pb-16 pt-6 lg:pt-10">
       <PageHeader

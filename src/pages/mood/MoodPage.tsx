@@ -5,11 +5,13 @@ import { DEFAULT_MOOD, getMoodById } from '@/features/mood/lib/moods'
 import { MoviesInfiniteGrid } from '@/features/movies/components/MoviesInfiniteGrid'
 import { SearchEmptyState } from '@/features/search/components/SearchEmptyState'
 import { useDiscoverMoviesInfinite } from '@/hooks/useDiscoverMoviesInfinite'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function MoodPage() {
   const [params] = useSearchParams()
   const mood = getMoodById(params.get('mood')) ?? DEFAULT_MOOD
   const query = useDiscoverMoviesInfinite(mood.filters)
+  usePageTitle(`Humor: ${mood.label}`)
 
   return (
     <>

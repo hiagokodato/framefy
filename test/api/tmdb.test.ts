@@ -1,4 +1,3 @@
-// The tests of api/ live here because Vercel deploys every file in api/ as a function.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GET } from '../../api/tmdb.ts'
@@ -7,7 +6,6 @@ const fetchTmdb = vi.fn<typeof fetch>()
 
 const request = (path: string) => GET(new Request(`https://framefy.example${path}`))
 
-// The address and the headers of the last request sent to TMDB.
 const sentUrl = () => new URL(String(fetchTmdb.mock.lastCall?.[0]))
 const sentHeaders = () => new Headers(fetchTmdb.mock.lastCall?.[1]?.headers)
 
@@ -28,7 +26,6 @@ describe('GET /api/tmdb', () => {
     expect(sentHeaders().get('Authorization')).toBe('Bearer read-token')
   })
 
-  // Every path the services in src/services/tmdb ask for.
   it.each([
     'discover/movie',
     'search/movie',
@@ -46,7 +43,6 @@ describe('GET /api/tmdb', () => {
     expect(sentUrl().pathname).toBe(`/3/${path}`)
   })
 
-  // The site's token must not open the rest of the TMDB API to anyone who finds the proxy.
   it.each([
     'account',
     'authentication/token/new',

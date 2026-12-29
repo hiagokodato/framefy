@@ -9,6 +9,7 @@ export const movieKeys = {
   details: (id: number) => [...movieKeys.all, 'details', id] as const,
   originalVideos: (id: number) => [...movieKeys.all, 'original-videos', id] as const,
   summary: (id: number) => [...movieKeys.all, 'summary', id] as const,
+  recommendations: (id: number) => [...movieKeys.all, 'recommendations', id] as const,
   search: (query: string) => [...movieKeys.all, 'search', query] as const,
   searchInfinite: (query: string) => [...movieKeys.all, 'search-infinite', query] as const,
   genres: () => [...movieKeys.all, 'genres'] as const,

@@ -7,7 +7,7 @@ import type { Movie, MovieDetails, MovieDetailsResponse, MovieSummary } from '@/
 import type { MovieVideo, MovieVideosResponse } from '@/types/tmdb/video'
 import { isUnreleased } from '@/utils/movie'
 
-const limitSummaries = createLimiter(6)
+const limitRequests = createLimiter(6)
 
 export async function fetchTrendingMovies(): Promise<PaginatedResponse<Movie>> {
   const { data } = await tmdbClient.get<PaginatedResponse<Movie>>('/trending/movie/day')
@@ -45,7 +45,7 @@ export async function fetchOriginalVideos(movie: MovieDetails): Promise<MovieVid
 }
 
 export function fetchMovieSummary(movieId: number): Promise<MovieSummary> {
-  return limitSummaries(async () => {
+  return limitRequests(async () => {
     const { data } = await tmdbClient.get<
       Pick<MovieDetailsResponse, 'runtime' | 'genres' | 'watch/providers'>
     >(`/movie/${movieId}`, {
@@ -53,9 +53,19 @@ export function fetchMovieSummary(movieId: number): Promise<MovieSummary> {
     })
     return {
       runtime: data.runtime,
-      genreIds: data.genres.map((genre) => genre.id),
+      genres: data.genres,
       watchOptions: data['watch/providers']?.results[WATCH_REGION],
     }
+  })
+}
+
+export function fetchRecommendations(movieId: number): Promise<Movie[]> {
+  return limitRequests(async () => {
+    const { data } = await tmdbClient.get<Pick<MovieDetailsResponse, 'recommendations'>>(
+      `/movie/${movieId}`,
+      { params: { append_to_response: 'recommendations' } },
+    )
+    return data.recommendations.results
   })
 }
 

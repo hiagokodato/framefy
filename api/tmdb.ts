@@ -1,7 +1,6 @@
 declare const process: { env: Record<string, string | undefined> }
 
 const TMDB_BASE = 'https://api.themoviedb.org/3'
-// Only the TMDB endpoints the app calls, so the proxy cannot be used as an open TMDB API.
 const ALLOWED_PATHS = [
   /^discover\/movie$/,
   /^search\/movie$/,

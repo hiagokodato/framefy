@@ -9,7 +9,6 @@ describe('MOODS', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  // A genre that is both asked for and excluded only takes movies away from the results.
   it.each(MOODS)('never asks for a genre it also excludes: $label', ({ filters }) => {
     const both = filters.genreIds.filter((id) => filters.excludedGenreIds?.includes(id))
 

@@ -5,8 +5,6 @@ import { reloadOnStaleChunks } from '@/lib/reloadOnStaleChunks'
 
 const reload = vi.fn()
 
-// What Vite fires when a code file of the site fails to load, as happens after a new deploy
-// removes the files the open page still points to.
 const failToLoadCode = () => window.dispatchEvent(new Event('vite:preloadError'))
 
 const START = new Date(2026, 11, 28, 15, 0, 0).getTime()

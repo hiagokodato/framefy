@@ -1,4 +1,4 @@
-export { TmdbApiError, toTmdbApiError } from './errors'
+export { isNotFoundError, TmdbApiError, toTmdbApiError } from './errors'
 export {
   discoverMovies,
   fetchComingToBrazilIds,
@@ -13,6 +13,7 @@ export {
   fetchMovieSummary,
   fetchNowPlayingMovies,
   fetchOriginalVideos,
+  fetchRecommendations,
   fetchTrendingMovies,
   searchMovies,
 } from './movies.service'

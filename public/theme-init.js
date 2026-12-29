@@ -1,4 +1,3 @@
-// Applies the saved theme before the first paint, so the page does not flash.
 ;(function () {
   try {
     var root = document.documentElement

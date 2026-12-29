@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { registerServiceWorker } from '@/lib/registerServiceWorker'
 
-// Keeps the load listeners instead of adding them to the window, so no test sees another's.
 function catchPageLoad() {
   const listeners: EventListener[] = []
   vi.spyOn(window, 'addEventListener').mockImplementation((type, listener) => {
@@ -60,7 +59,6 @@ describe('registerServiceWorker', () => {
     loadPage()
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    // Vitest fails the run when a rejection is left unhandled.
     expect(register).toHaveBeenCalledOnce()
   })
 })

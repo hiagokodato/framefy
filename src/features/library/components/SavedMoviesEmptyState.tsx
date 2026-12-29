@@ -1,12 +1,15 @@
 import type { LucideIcon } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, type To } from 'react-router-dom'
 
 import { buttonVariants } from '@/components/ui/button-variants'
+
+const EXPLORE = { to: '/explore', label: 'Explorar filmes' }
 
 type SavedMoviesEmptyStateProps = {
   icon: LucideIcon
   title: string
   description: string
+  action?: { to: To; label: string }
   buttonVariant?: 'primary' | 'inverted'
 }
 
@@ -14,6 +17,7 @@ export function SavedMoviesEmptyState({
   icon: Icon,
   title,
   description,
+  action = EXPLORE,
   buttonVariant = 'primary',
 }: SavedMoviesEmptyStateProps) {
   return (
@@ -24,10 +28,10 @@ export function SavedMoviesEmptyState({
       <h2 className="display mt-7 text-4xl">{title}</h2>
       <p className="mt-3 max-w-md text-pretty text-fg/80">{description}</p>
       <Link
-        to="/explore"
+        to={action.to}
         className={buttonVariants({ variant: buttonVariant, size: 'lg', className: 'mt-6' })}
       >
-        Explorar filmes
+        {action.label}
       </Link>
     </div>
   )

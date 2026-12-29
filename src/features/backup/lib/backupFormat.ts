@@ -46,8 +46,6 @@ export function getBackupFileName(day: string): string {
   return `framefy-backup-${day}.json`
 }
 
-// A backup file can come from anywhere, so every item is checked field by field. Items that are
-// broken are left out and counted; a file that is not a Framefy backup is refused as a whole.
 export function parseBackupFile(text: string): ParsedBackup {
   let json: unknown
   try {
@@ -81,8 +79,6 @@ export function parseBackupFile(text: string): ParsedBackup {
   }
 }
 
-// Adds what is new in the backup after what is already saved. Nothing is removed, and an item
-// that is in both keeps the copy on this device.
 export function mergeDeviceData(
   current: DeviceData,
   incoming: DeviceData,

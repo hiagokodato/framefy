@@ -18,8 +18,8 @@ export function useInfiniteScrollTrigger({
     if (!target || !enabled) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) onLoadMore()
+      (entries) => {
+        if (entries.at(-1)?.isIntersecting) onLoadMore()
       },
       { rootMargin: ROOT_MARGIN },
     )

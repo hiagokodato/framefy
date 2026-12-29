@@ -8,17 +8,14 @@ type SummaryFilters = {
 }
 
 export function matchesFilters(
-  { runtime, genreIds, watchOptions }: MovieSummary,
+  { runtime, genres, watchOptions }: MovieSummary,
   filters: SummaryFilters,
 ): boolean {
+  const hasGenreOf = (genreIds: number[]) => genres.some((genre) => genreIds.includes(genre.id))
+
   if (filters.maxRuntime !== null && (!runtime || runtime > filters.maxRuntime)) return false
-
-  if (filters.genreIds.length > 0 && !filters.genreIds.some((id) => genreIds.includes(id))) {
-    return false
-  }
-
-  if (filters.excludedGenreIds.some((id) => genreIds.includes(id))) return false
-
+  if (filters.genreIds.length > 0 && !hasGenreOf(filters.genreIds)) return false
+  if (hasGenreOf(filters.excludedGenreIds)) return false
   if (filters.providerIds.length === 0) return true
 
   return [watchOptions?.flatrate, watchOptions?.free, watchOptions?.ads]

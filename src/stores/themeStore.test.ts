@@ -5,8 +5,6 @@ import type { ThemeMode } from '@/utils/theme'
 
 const KEY = 'framefy.theme'
 
-// The store reads localStorage when it loads, so each test loads it again after saving what an
-// earlier visit would have left there.
 async function loadThemeStore(saved?: unknown) {
   if (saved !== undefined) localStorage.setItem(KEY, JSON.stringify(saved))
   vi.resetModules()

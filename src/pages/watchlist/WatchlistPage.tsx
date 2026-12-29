@@ -5,10 +5,12 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { PageHeader } from '@/components/ui/page-header'
 import { SavedMoviesEmptyState } from '@/features/library/components/SavedMoviesEmptyState'
 import { SavedMoviesGrid } from '@/features/library/components/SavedMoviesGrid'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { formatCount } from '@/utils/movie'
 
 export function WatchlistPage() {
+  usePageTitle('Minha lista')
   const movies = useWatchlistStore((state) => state.items)
   const isEmpty = movies.length === 0
 

@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-import { isAppleMobile, isRunningInstalled } from '@/features/pwa/lib/platform'
+import {
+  isAppleMobile,
+  isRunningInstalled,
+  lacksSystemBackButton,
+} from '@/features/pwa/lib/platform'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'
@@ -55,5 +59,19 @@ describe('isRunningInstalled', () => {
     vi.stubGlobal('navigator', { standalone: false })
 
     expect(isRunningInstalled()).toBe(false)
+  })
+})
+
+describe('lacksSystemBackButton', () => {
+  it.each([
+    { place: 'the app of an iPhone', userAgent: IPHONE, installed: true, expected: true },
+    { place: 'the app of an iPad', userAgent: MAC, installed: true, expected: true },
+    { place: 'Safari on an iPhone', userAgent: IPHONE, installed: false, expected: false },
+    { place: 'the app of an Android phone', userAgent: ANDROID, installed: true, expected: false },
+  ])('is $expected in $place', ({ userAgent, installed, expected }) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: installed }))
+    vi.stubGlobal('navigator', { userAgent, maxTouchPoints: 5 })
+
+    expect(lacksSystemBackButton()).toBe(expected)
   })
 })

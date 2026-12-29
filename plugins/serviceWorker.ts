@@ -5,13 +5,11 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 
 const OUTPUT_FILE = 'sw.js'
+const LINK_PREVIEW_IMAGE = 'og-image.jpg'
 
-// Font subsets other than Latin, which covers Portuguese, are saved the first time a page uses them.
-const isPrecached = (file: string) => !/\.woff2?$/.test(file) || /-latin-(?!ext-)/.test(file)
+const isPrecached = (file: string) =>
+  file !== LINK_PREVIEW_IMAGE && (!/\.woff2?$/.test(file) || /-latin-(?!ext-)/.test(file))
 
-// Writes dist/sw.js from the template, after the build has written every other file. The version
-// is a hash of all built files, so any change to the site gives a new worker, which browsers pick
-// up on their next visit.
 export function serviceWorker(templatePath: string): Plugin {
   let outDir = ''
 

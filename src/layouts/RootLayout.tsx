@@ -55,7 +55,7 @@ export function RootLayout() {
           </motion.main>
         </Suspense>
 
-        <footer className="border-t border-border">
+        <footer className="border-t border-border [overflow-anchor:none]">
           <div className="container-page py-8 text-sm text-muted">
             <nav aria-label="Rodapé">
               <Link

@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { captureInstallPrompt, useInstallPrompt } from '@/features/pwa/lib/installPrompt'
 
-// Tells React that updates in these tests happen inside act().
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 function InstallButton() {

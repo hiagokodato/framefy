@@ -64,11 +64,6 @@
     outline-offset: 2px;
   }
 
-  /**
-   * Native selects (especially on Windows) can render the dropdown menu
-   * with a light background even in dark mode. We set option colors to
-   * keep menus readable across themes.
-   */
   select {
     color: rgb(var(--fg));
   }

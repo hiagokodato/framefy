@@ -22,6 +22,10 @@ function getRequestErrorMessage(status: number | undefined): string {
   return STATUS_MESSAGES[status] ?? 'O TMDB recusou o pedido. Tente de novo em alguns minutos.'
 }
 
+export function isNotFoundError(error: unknown): boolean {
+  return error instanceof TmdbApiError && error.status === 404
+}
+
 export function toTmdbApiError(error: unknown): TmdbApiError {
   if (error instanceof TmdbApiError) return error
 

@@ -11,9 +11,11 @@ import { WhereToWatch } from '@/features/streaming/components/WhereToWatch'
 import { TrailerCover } from '@/features/trailer/components/TrailerCover'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
 import { useMovieTrailer } from '@/hooks/useMovieTrailer'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn } from '@/lib/utils'
-import { TmdbApiError, WATCH_REGION } from '@/services/tmdb'
+import { isNotFoundError, WATCH_REGION } from '@/services/tmdb'
 import type { MovieDetailsResponse } from '@/types/tmdb/movie'
+import { formatTitleWithYear } from '@/utils/movie'
 
 import { BackButton } from './BackButton'
 import { MovieDetailsSkeleton } from './MovieDetailsSkeleton'
@@ -42,10 +44,17 @@ export function MovieDetailsPage() {
   const movieId = Number(id)
   const isValidId = Number.isInteger(movieId) && movieId > 0
   const { data: movie, isLoading, error, refetch } = useMovieDetails(movieId, isValidId)
+  const isNotFound = !isValidId || isNotFoundError(error)
+
+  usePageTitle(
+    isNotFound
+      ? 'Filme não encontrado'
+      : movie && formatTitleWithYear(movie.title, movie.release_date),
+  )
 
   if (isLoading) return <MovieDetailsSkeleton />
 
-  if (!isValidId || (error instanceof TmdbApiError && error.status === 404)) {
+  if (isNotFound) {
     return (
       <CurtainMessage
         title="Filme não encontrado"

@@ -8,8 +8,6 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels its run that is still going. Runs on main all finish, so
-# every commit there gets a result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,7 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Nothing here pushes, so the token is not left in .git/config for the package scripts.
           persist-credentials: false
 
       - uses: actions/setup-node@v7

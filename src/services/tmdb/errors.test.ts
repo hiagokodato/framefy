@@ -1,15 +1,23 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it } from 'vitest'
 
-import { TmdbApiError, toTmdbApiError } from '@/services/tmdb/errors'
+import { isNotFoundError, TmdbApiError, toTmdbApiError } from '@/services/tmdb/errors'
 
-// An axios error for a request that got this HTTP status back, or no answer at all.
 function requestError(status?: number, data: unknown = {}) {
   const config = { headers: new AxiosHeaders() }
   const response =
     status === undefined ? undefined : { status, statusText: '', data, headers: {}, config }
   return new AxiosError('Request failed', 'ERR_BAD_RESPONSE', config, null, response)
 }
+
+describe('isNotFoundError', () => {
+  it('tells a missing movie from every other problem', () => {
+    expect(isNotFoundError(toTmdbApiError(requestError(404)))).toBe(true)
+    expect(isNotFoundError(toTmdbApiError(requestError(500)))).toBe(false)
+    expect(isNotFoundError(toTmdbApiError(requestError()))).toBe(false)
+    expect(isNotFoundError(new Error('404'))).toBe(false)
+  })
+})
 
 describe('toTmdbApiError', () => {
   it.each([

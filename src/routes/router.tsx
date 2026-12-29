@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 
 import { RootLayout } from '@/layouts/RootLayout'
 import { RootErrorPage } from '@/pages/errors/RootErrorPage'
@@ -16,7 +16,7 @@ import {
   WatchlistPage,
 } from '@/routes/lazyPages'
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     errorElement: <RootErrorPage />,
@@ -67,4 +67,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(routes)

@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getToday, getTomorrow, isIsoDate, parseLocalDate } from '@/utils/date'
 
-// The tests run in Brazil's time zone (vite.config.ts), where 22:30 is already the next day in UTC.
-
 describe('parseLocalDate', () => {
   it('reads the date as midnight where the visitor is', () => {
     const date = parseLocalDate('2024-03-10')

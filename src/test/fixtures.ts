@@ -1,5 +1,3 @@
-// Sample data for tests. Each helper fills every field with valid values that the overrides can
-// replace, so a test only spells out what it is about.
 import type { DiaryEntry } from '@/types/diary'
 import type { SavedMovie } from '@/types/saved-movie'
 import type { Movie } from '@/types/tmdb/movie'

@@ -75,7 +75,7 @@ export function MoviesInfiniteGrid({
         {isFetchingNextPage ? <Skeletons count={6} /> : null}
       </div>
 
-      <div ref={loadMoreRef} className="flex justify-center pt-12">
+      <div ref={loadMoreRef} className="flex justify-center pt-12 [overflow-anchor:none]">
         {hasNextPageFailed ? (
           <InlineError
             message="Os próximos filmes não carregaram."

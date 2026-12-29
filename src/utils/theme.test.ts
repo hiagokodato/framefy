@@ -7,7 +7,6 @@ import html from '../../index.html?raw'
 
 const htmlMetas = html.match(/<meta name="theme-color"[^>]*>/g) ?? []
 
-// The color index.html gives the browser bar for each system theme, before any theme is chosen.
 function htmlThemeColor(theme: ThemeMode) {
   const meta = htmlMetas.find((tag) => tag.includes(`(prefers-color-scheme: ${theme})`))
   return meta?.match(/content="([^"]+)"/)?.[1]

@@ -5,7 +5,6 @@ import path from 'node:path'
 
 import { serviceWorker } from './plugins/serviceWorker.ts'
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const readToken = env.TMDB_READ_TOKEN?.trim()
@@ -56,12 +55,9 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.ts'],
-      // Each test starts with the real functions, globals and env, whatever an earlier one replaced.
       restoreMocks: true,
       unstubGlobals: true,
       unstubEnvs: true,
-      // Dates are shown in the visitor's time zone. A fixed one west of UTC, where the site's
-      // visitors are, makes a date read as UTC land on the day before, on any machine and in CI.
       env: { TZ: 'America/Sao_Paulo' },
     },
   }

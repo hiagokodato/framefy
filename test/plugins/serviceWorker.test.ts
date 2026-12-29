@@ -26,8 +26,6 @@ function writeFiles(files: Record<string, string>) {
   }
 }
 
-// Runs the plugin the way `vite build` does, after the other files are in dist, and reads the
-// worker it wrote.
 function build(template = TEMPLATE) {
   writeFiles({ 'src/service-worker.js': template })
   const plugin = serviceWorker(path.join(root, 'src/service-worker.js'))
@@ -88,6 +86,12 @@ describe('serviceWorker plugin', () => {
       '/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2',
       '/assets/archivo-latin-wdth-normal-Old.woff',
     ])
+  })
+
+  it('leaves out the image of link previews, which visitors never see', () => {
+    writeFiles({ 'dist/index.html': '<!doctype html>', 'dist/og-image.jpg': 'jpg' })
+
+    expect(build().precache).toEqual(['/index.html'])
   })
 
   it('gives the worker a new version whenever a built file changes', () => {

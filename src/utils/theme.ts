@@ -18,7 +18,6 @@ export function resolveTheme(preference: ThemePreference): ThemeMode {
   return preference
 }
 
-// Same as --bg in index.css.
 const THEME_COLORS: Record<ThemeMode, string> = { dark: '#180a10', light: '#ffffff' }
 
 export function applyThemeClass(mode: ThemeMode) {
@@ -26,8 +25,6 @@ export function applyThemeClass(mode: ThemeMode) {
   root.classList.remove('dark', 'light')
   root.classList.add(mode)
 
-  // index.html starts with one theme-color per system scheme. Once a theme is chosen, both get its
-  // color, so the browser bar and the installed app's title bar match the page.
   document
     .querySelectorAll('meta[name="theme-color"]')
     .forEach((meta) => meta.setAttribute('content', THEME_COLORS[mode]))

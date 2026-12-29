@@ -1,7 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/movie-page.ts": { "includeFiles": "dist/index.html" }
+  },
   "rewrites": [
     { "source": "/api/tmdb/:path(.*)", "destination": "/api/tmdb?path=:path" },
+    {
+      "source": "/movie/:id(\\d{1,10})",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Pp]review|facebookexternalhit|WhatsApp|Cardyb).*"
+        }
+      ],
+      "destination": "/api/movie-page?id=:id"
+    },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ],
   "headers": [

@@ -4,6 +4,7 @@ import {
   fetchMovieSummary,
   fetchNowPlayingMovies,
   fetchOriginalVideos,
+  fetchRecommendations,
 } from '@/services/tmdb/movies.service'
 import { movie } from '@/test/fixtures'
 import type { MovieDetails } from '@/types/tmdb/movie'
@@ -45,25 +46,53 @@ describe('fetchNowPlayingMovies', () => {
 describe('fetchMovieSummary', () => {
   it('returns the runtime, the genres and where the movie streams in Brazil', async () => {
     const inBrazil = { flatrate: [] }
+    const genres = [
+      { id: 35, name: 'Comédia' },
+      { id: 18, name: 'Drama' },
+    ]
     get.mockResolvedValueOnce({
       data: {
         runtime: 112,
-        genres: [
-          { id: 35, name: 'Comédia' },
-          { id: 18, name: 'Drama' },
-        ],
+        genres,
         'watch/providers': { results: { BR: inBrazil, US: { flatrate: [] } } },
       },
     })
 
     await expect(fetchMovieSummary(550)).resolves.toEqual({
       runtime: 112,
-      genreIds: [35, 18],
+      genres,
       watchOptions: inBrazil,
     })
     expect(get).toHaveBeenCalledWith('/movie/550', {
       params: { append_to_response: 'watch/providers' },
     })
+  })
+})
+
+describe('fetchRecommendations', () => {
+  it('returns the movies TMDB recommends for a movie', async () => {
+    get.mockResolvedValueOnce({ data: { ...movie(550), recommendations: { results: [movie(1)] } } })
+
+    await expect(fetchRecommendations(550)).resolves.toEqual([movie(1)])
+    expect(get).toHaveBeenCalledWith('/movie/550', {
+      params: { append_to_response: 'recommendations' },
+    })
+  })
+
+  it('asks for a few movies at a time', async () => {
+    let open = 0
+    let mostOpen = 0
+    get.mockImplementation(async () => {
+      open += 1
+      mostOpen = Math.max(mostOpen, open)
+      await Promise.resolve()
+      open -= 1
+      return { data: { recommendations: { results: [] } } }
+    })
+
+    await Promise.all(Array.from({ length: 20 }, (_, id) => fetchRecommendations(id)))
+
+    expect(mostOpen).toBe(6)
   })
 })
 

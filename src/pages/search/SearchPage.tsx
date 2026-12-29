@@ -5,6 +5,7 @@ import { SearchField } from '@/features/search/components/SearchField'
 import { SearchResults } from '@/features/search/components/SearchResults'
 import { SearchSuggestions } from '@/features/search/components/SearchSuggestions'
 import { MIN_QUERY_LENGTH } from '@/features/search/lib/searchSettings'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function SearchPage() {
   const [params, setSearchParams] = useSearchParams()
@@ -13,6 +14,7 @@ export function SearchPage() {
   const [fieldKey, setFieldKey] = useState(key)
   const urlQuery = (params.get('q') || '').trim()
   const canSearch = urlQuery.length >= MIN_QUERY_LENGTH
+  usePageTitle(canSearch ? `Busca: ${urlQuery}` : 'Buscar')
 
   if (navigationType !== 'REPLACE' && key !== fieldKey) setFieldKey(key)
 

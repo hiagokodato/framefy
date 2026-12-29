@@ -1,14 +1,16 @@
 import { ArrowLeft } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
+import { lacksSystemBackButton } from '@/features/pwa/lib/platform'
+import { useGoBack } from '@/hooks/useGoBack'
 
 export function BackButton() {
-  const navigate = useNavigate()
-  const { key } = useLocation()
+  const goBack = useGoBack()
+  if (lacksSystemBackButton()) return null
 
   return (
     <button
       type="button"
-      onClick={() => (key === 'default' ? navigate('/') : navigate(-1))}
+      onClick={goBack}
       className="inline-flex h-10 items-center gap-2 self-start rounded-md bg-bg/70 px-3.5 text-[15px] font-semibold backdrop-blur-sm transition-colors hover:bg-bg"
     >
       <ArrowLeft className="size-4" />

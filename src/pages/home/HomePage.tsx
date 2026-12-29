@@ -5,6 +5,7 @@ import { HomeHero } from '@/features/movies/components/HomeHero'
 import { MovieCarouselSection } from '@/features/movies/components/MovieCarouselSection'
 import { useDiscoverMovies } from '@/hooks/useDiscoverMovies'
 import { useNowPlayingMovies } from '@/hooks/useNowPlayingMovies'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useTrendingMovies } from '@/hooks/useTrendingMovies'
 import type { DiscoverFilters } from '@/types/tmdb/discover'
 
@@ -14,6 +15,7 @@ const TOP_RATED: DiscoverFilters = { genreIds: [], sortBy: 'vote_average.desc' }
 const UPCOMING: DiscoverFilters = { genreIds: [], sortBy: 'popularity.desc', upcoming: true }
 
 export function HomePage() {
+  usePageTitle()
   const trending = useTrendingMovies()
   const topRated = useDiscoverMovies(TOP_RATED)
   const upcoming = useDiscoverMovies(UPCOMING)

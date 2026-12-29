@@ -2,12 +2,12 @@ import { Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { MovieSaveActions } from '@/features/library/components/MovieSaveActions'
+import { MoviePoster } from '@/features/movies/components/MoviePoster'
 import { Rating } from '@/features/movies/components/Rating'
 import { useIsWatched } from '@/hooks/useIsWatched'
 import { cn } from '@/lib/utils'
 import type { SaveableMovie } from '@/types/saved-movie'
 import { formatReleaseDate, getReleaseYear, isUnreleased } from '@/utils/movie'
-import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
 type MovieCardProps = {
   movie: SaveableMovie
@@ -16,32 +16,12 @@ type MovieCardProps = {
 }
 
 export function MovieCard({ movie, className, priority = false }: MovieCardProps) {
-  const poster = getTmdbImageUrl(movie.poster_path, 'w342')
   const isWatched = useIsWatched(movie.id)
 
   return (
     <article className={cn('group relative', className)}>
       <Link to={`/movie/${movie.id}`} className="block outline-none">
-        <div className="frame">
-          <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-card after:absolute after:inset-0 after:rounded-md after:ring-1 after:ring-inset after:ring-fg/10">
-            {poster ? (
-              <img
-                src={poster}
-                alt=""
-                loading={priority ? 'eager' : 'lazy'}
-                className="size-full object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="display flex size-full items-center p-4 text-2xl text-muted"
-              >
-                {movie.title}
-              </span>
-            )}
-          </div>
-        </div>
-
+        <MoviePoster movie={movie} priority={priority} />
         <h3 className="mt-3 line-clamp-2 text-[15px] font-semibold leading-snug">{movie.title}</h3>
         <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-sm text-muted">
           {isUnreleased(movie.release_date) ? (

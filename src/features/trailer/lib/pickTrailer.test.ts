@@ -5,7 +5,6 @@ import type { MovieVideo } from '@/types/tmdb/video'
 
 let lastId = 0
 
-// An official Brazilian trailer on YouTube, unless the overrides say otherwise.
 function video(overrides: Partial<MovieVideo> = {}): MovieVideo {
   lastId += 1
   return {

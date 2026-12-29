@@ -1,4 +1,4 @@
-import { getTmdbClient } from '@/services/tmdb/client'
+import { tmdbClient } from '@/services/tmdb/client'
 import { filterPage } from '@/services/tmdb/filterPage'
 import { WATCH_REGION } from '@/services/tmdb/providers.service'
 import type { PaginatedResponse } from '@/types/tmdb/common'
@@ -10,17 +10,15 @@ import { isUnreleased } from '@/utils/movie'
 
 type DiscoverParams = Record<string, string | number | boolean>
 
-const client = () => getTmdbClient()
-
 export const PREMIERE_TYPES = [2, 3, 4]
 
 export async function fetchMovieGenres(): Promise<Genre[]> {
-  const { data } = await client().get<GenreListResponse>('/genre/movie/list')
+  const { data } = await tmdbClient.get<GenreListResponse>('/genre/movie/list')
   return data.genres
 }
 
 async function fetchDiscoverPage(params: DiscoverParams): Promise<PaginatedResponse<Movie>> {
-  const { data } = await client().get<PaginatedResponse<Movie>>('/discover/movie', { params })
+  const { data } = await tmdbClient.get<PaginatedResponse<Movie>>('/discover/movie', { params })
   return data
 }
 

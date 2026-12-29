@@ -11,7 +11,7 @@ import { TrailerButton } from '@/features/trailer/components/TrailerButton'
 import { useMovieGenres } from '@/hooks/useMovieGenres'
 import { cn } from '@/lib/utils'
 import type { Movie } from '@/types/tmdb/movie'
-import { getReleaseYear } from '@/utils/movie'
+import { getReleaseYear, isLongTitle } from '@/utils/movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
 const MAX_GENRES = 3
@@ -49,7 +49,7 @@ export function HomeHero({ movies, isLoading }: HomeHeroProps) {
           <h1
             className={cn(
               'display max-w-4xl',
-              movie.title.length > 24
+              isLongTitle(movie.title)
                 ? 'text-[clamp(2.5rem,min(6vw,10svh),5rem)]'
                 : 'text-[clamp(3.25rem,min(8vw,14svh),7rem)]',
             )}

@@ -5,7 +5,7 @@ import type { WatchProvider } from '@/types/tmdb/provider'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 
-vi.mock('@/services/tmdb/client', () => ({ getTmdbClient: () => ({ get }) }))
+vi.mock('@/services/tmdb/client', () => ({ tmdbClient: { get } }))
 
 function provider(
   id: number,

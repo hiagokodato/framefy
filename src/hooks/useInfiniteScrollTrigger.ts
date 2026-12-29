@@ -1,35 +1,30 @@
 import { useEffect, type RefObject } from 'react'
 
+const ROOT_MARGIN = '240px'
+
 type UseInfiniteScrollTriggerOptions = {
   targetRef: RefObject<HTMLElement | null>
   enabled: boolean
-  isLoading: boolean
   onLoadMore: () => void
-  rootMargin?: string
 }
 
 export function useInfiniteScrollTrigger({
   targetRef,
   enabled,
-  isLoading,
   onLoadMore,
-  rootMargin = '240px',
 }: UseInfiniteScrollTriggerOptions) {
   useEffect(() => {
     const target = targetRef.current
     if (!target || !enabled) return
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (entry?.isIntersecting && !isLoading) {
-          onLoadMore()
-        }
+      ([entry]) => {
+        if (entry?.isIntersecting) onLoadMore()
       },
-      { rootMargin },
+      { rootMargin: ROOT_MARGIN },
     )
 
     observer.observe(target)
     return () => observer.disconnect()
-  }, [targetRef, enabled, isLoading, onLoadMore, rootMargin])
+  }, [targetRef, enabled, onLoadMore])
 }

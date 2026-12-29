@@ -8,7 +8,7 @@ type SearchResultsProps = {
 }
 
 export function SearchResults({ query }: SearchResultsProps) {
-  const results = useSearchMoviesInfinite({ query })
+  const results = useSearchMoviesInfinite(query)
 
   return (
     <MoviesInfiniteGrid

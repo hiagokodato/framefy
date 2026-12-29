@@ -1,18 +1,25 @@
 import axios from 'axios'
 
+const STATUS_MESSAGES: Record<number, string> = {
+  401: 'O TMDB recusou a chave de acesso do site.',
+  404: 'Este conteúdo não foi encontrado no TMDB.',
+  429: 'Foram muitos pedidos ao TMDB em pouco tempo. Espere um minuto e tente de novo.',
+}
+
 export class TmdbApiError extends Error {
   readonly status?: number
-  readonly code?: string
 
-  constructor(message: string, options?: { status?: number; code?: string; cause?: unknown }) {
-    super(message)
+  constructor(message: string, options?: { status?: number; cause?: unknown }) {
+    super(message, { cause: options?.cause })
     this.name = 'TmdbApiError'
     this.status = options?.status
-    this.code = options?.code
-    if (options?.cause) {
-      this.cause = options.cause
-    }
   }
+}
+
+function getRequestErrorMessage(status: number | undefined): string {
+  if (!status) return 'Verifique sua conexão com a internet e tente de novo.'
+  if (status >= 500) return 'O serviço de filmes está fora do ar. Tente de novo em alguns minutos.'
+  return STATUS_MESSAGES[status] ?? 'O TMDB recusou o pedido. Tente de novo em alguns minutos.'
 }
 
 export function toTmdbApiError(error: unknown): TmdbApiError {
@@ -20,43 +27,8 @@ export function toTmdbApiError(error: unknown): TmdbApiError {
 
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
-    const apiMessage =
-      typeof error.response?.data === 'object' &&
-      error.response?.data !== null &&
-      'status_message' in error.response.data
-        ? String((error.response.data as { status_message: string }).status_message)
-        : undefined
-
-    if (status === 401) {
-      return new TmdbApiError('O TMDB recusou a chave de acesso do site.', {
-        status,
-        cause: error,
-      })
-    }
-
-    if (status === 404) {
-      return new TmdbApiError('Este conteúdo não foi encontrado no TMDB.', { status, cause: error })
-    }
-
-    if (status && status >= 500) {
-      return new TmdbApiError(
-        'O serviço de filmes está fora do ar. Tente de novo em alguns minutos.',
-        {
-          status,
-          cause: error,
-        },
-      )
-    }
-
-    return new TmdbApiError(apiMessage || 'Verifique sua conexão com a internet e tente de novo.', {
-      status,
-      cause: error,
-    })
+    return new TmdbApiError(getRequestErrorMessage(status), { status, cause: error })
   }
 
-  if (error instanceof Error) {
-    return new TmdbApiError(error.message, { cause: error })
-  }
-
-  return new TmdbApiError('Algo inesperado aconteceu ao buscar os filmes.')
+  return new TmdbApiError('Algo inesperado aconteceu ao buscar os filmes.', { cause: error })
 }

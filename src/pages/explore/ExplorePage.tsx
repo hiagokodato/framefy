@@ -11,16 +11,14 @@ import {
   parseExploreSearchParams,
   type ExploreFilters,
 } from '@/features/explore/lib/exploreParams'
+import { useActiveProviderIds } from '@/hooks/useActiveProviderIds'
 import type { DiscoverFiltersBase } from '@/hooks/useDiscoverMoviesInfinite'
-import { useMyProvidersStore } from '@/stores/myProvidersStore'
 import type { DiscoverSortBy } from '@/types/tmdb/discover'
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = useMemo(() => parseExploreSearchParams(searchParams), [searchParams])
-
-  const myProviderIds = useMyProvidersStore((state) => state.ids)
-  const providerIds = filters.onlyMine && myProviderIds.length > 0 ? myProviderIds : undefined
+  const providerIds = useActiveProviderIds(filters.onlyMine)
 
   const discoverFilters: DiscoverFiltersBase = {
     genreIds: filters.genreIds,
@@ -32,7 +30,7 @@ export function ExplorePage() {
   }
 
   const setFilters = (next: ExploreFilters) => {
-    setSearchParams(buildExploreSearchParams({ ...next, page: 1 }), { preventScrollReset: true })
+    setSearchParams(buildExploreSearchParams(next), { preventScrollReset: true })
   }
 
   return (

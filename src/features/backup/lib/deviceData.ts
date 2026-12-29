@@ -17,14 +17,26 @@ export function readDeviceData(): DeviceData {
   }
 }
 
-// Saves the merged data through the stores, so it is written to localStorage and reaches other
-// open tabs like any other change.
-export function restoreToDevice(incoming: DeviceData): DeviceDataCounts {
-  const { data, added } = mergeDeviceData(readDeviceData(), incoming)
+function writeDeviceData(data: DeviceData) {
   useFavoritesStore.setState({ items: data.favorites })
   useWatchlistStore.setState({ items: data.watchlist })
   useDiaryStore.setState({ entries: data.diary })
   useMyProvidersStore.setState({ ids: data.providers })
+}
+
+// Saves the merged data through the stores, so it is written to localStorage and reaches other
+// open tabs like any other change.
+export function restoreToDevice(incoming: DeviceData): DeviceDataCounts {
+  const current = readDeviceData()
+  const { data, added } = mergeDeviceData(current, incoming)
+
+  try {
+    writeDeviceData(data)
+  } catch (error) {
+    writeDeviceData(current)
+    throw error
+  }
+
   return added
 }
 

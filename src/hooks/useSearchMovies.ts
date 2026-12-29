@@ -1,22 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { movieKeys } from '@/features/movies/queryKeys'
+import { MIN_QUERY_LENGTH } from '@/features/search/lib/searchSettings'
 import { searchMovies } from '@/services/tmdb'
 
-type UseSearchMoviesOptions = {
-  query: string
-  page?: number
-  enabled?: boolean
-  minLength?: number
-}
-
-export function useSearchMovies(options: UseSearchMoviesOptions) {
-  const { query, page = 1, enabled = true, minLength = 2 } = options
-  const trimmed = query.trim()
-
+export function useSearchMovies(query: string, enabled: boolean) {
   return useQuery({
-    queryKey: movieKeys.search(trimmed, page),
-    queryFn: () => searchMovies(trimmed, page),
-    enabled: enabled && trimmed.length >= minLength,
+    queryKey: movieKeys.search(query),
+    queryFn: () => searchMovies(query),
+    enabled: enabled && query.length >= MIN_QUERY_LENGTH,
   })
 }

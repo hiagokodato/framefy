@@ -86,10 +86,11 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm run lint`, `npm run format
 
 Unit tests use Vitest. `npm test` runs them once, `npm run test:watch` again on every change.
 
-- A test sits next to the file it covers, as `name.test.ts`. The tests of `api/` and `plugins/` are in `test/`, because Vercel deploys every file in `api/` as a function.
+- A test sits next to the file it covers, as `name.test.ts` (`.test.tsx` for components and hooks). The tests of `api/` and `plugins/` are in `test/`, because Vercel deploys every file in `api/` as a function.
 - Tests run in Node. A file that needs the browser (DOM, `localStorage`, events) starts with `// @vitest-environment jsdom`.
 - Tests always run in Brazil's time zone (set in `vite.config.ts`), so a date read as UTC, which is the day before there, fails them on any machine.
 - `src/test/fixtures.ts` has sample movies and diary entries to build test data from.
+- `src/test/render.tsx` renders a component inside the site's own providers and a router, and has helpers to click buttons and move fake timers forward.
 
 ## Notes
 

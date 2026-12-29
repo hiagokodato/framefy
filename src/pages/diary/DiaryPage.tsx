@@ -63,7 +63,7 @@ export function DiaryPage() {
                   {formatMonth(month)}
                 </h2>
                 <p className="mt-1.5 text-muted">
-                  {formatCount(monthEntries.length, 'filme', 'filmes')}
+                  {formatCount(monthEntries.length, 'sessão', 'sessões')}
                 </p>
               </div>
               <ul className="mt-5 space-y-4 lg:mt-0">

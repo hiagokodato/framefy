@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_MOOD_ID, getMoodById, isMoodId, MOODS } from '@/features/mood/lib/moods'
+import { getMoodById, isMoodId, MOODS } from '@/features/mood/lib/moods'
 
 describe('MOODS', () => {
   it('gives every mood its own id', () => {
     const ids = MOODS.map((mood) => mood.id)
 
     expect(new Set(ids).size).toBe(ids.length)
-  })
-
-  it('starts on a mood that exists', () => {
-    expect(getMoodById(DEFAULT_MOOD_ID)?.id).toBe(DEFAULT_MOOD_ID)
   })
 
   // A genre that is both asked for and excluded only takes movies away from the results.

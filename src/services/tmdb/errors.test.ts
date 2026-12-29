@@ -14,7 +14,9 @@ function requestError(status?: number, data: unknown = {}) {
 describe('toTmdbApiError', () => {
   it.each([
     [401, 'O TMDB recusou a chave de acesso do site.'],
+    [403, 'O TMDB recusou o pedido. Tente de novo em alguns minutos.'],
     [404, 'Este conteúdo não foi encontrado no TMDB.'],
+    [429, 'Foram muitos pedidos ao TMDB em pouco tempo. Espere um minuto e tente de novo.'],
     [500, 'O serviço de filmes está fora do ar. Tente de novo em alguns minutos.'],
     [503, 'O serviço de filmes está fora do ar. Tente de novo em alguns minutos.'],
   ])('explains an HTTP %i answer', (status, message) => {
@@ -25,11 +27,10 @@ describe('toTmdbApiError', () => {
     expect(error.status).toBe(status)
   })
 
-  it('shows the message the server sent for other answers', () => {
-    const error = toTmdbApiError(requestError(403, { status_message: 'Caminho não permitido.' }))
+  it('never shows the message the server sent, which is in English', () => {
+    const error = toTmdbApiError(requestError(400, { status_message: 'Invalid page' }))
 
-    expect(error.message).toBe('Caminho não permitido.')
-    expect(error.status).toBe(403)
+    expect(error.message).toBe('O TMDB recusou o pedido. Tente de novo em alguns minutos.')
   })
 
   it('asks to check the connection when the request got no answer', () => {
@@ -51,15 +52,13 @@ describe('toTmdbApiError', () => {
     expect(toTmdbApiError(error)).toBe(error)
   })
 
-  it('keeps the message of other errors', () => {
-    const original = new Error('Algo quebrou')
-    const error = toTmdbApiError(original)
+  it.each([new Error('x is not a function'), 'falhou'])(
+    'hides what went wrong in the code, keeping it as the cause: %s',
+    (original) => {
+      const error = toTmdbApiError(original)
 
-    expect(error.message).toBe('Algo quebrou')
-    expect(error.cause).toBe(original)
-  })
-
-  it('has a message for things thrown that are not errors', () => {
-    expect(toTmdbApiError('falhou').message).toBe('Algo inesperado aconteceu ao buscar os filmes.')
-  })
+      expect(error.message).toBe('Algo inesperado aconteceu ao buscar os filmes.')
+      expect(error.cause).toBe(original)
+    },
+  )
 })

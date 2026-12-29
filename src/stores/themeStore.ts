@@ -4,8 +4,6 @@ import { persist } from 'zustand/middleware'
 import { syncTabs } from '@/lib/syncTabs'
 import { applyThemeClass, resolveTheme, type ThemeMode, type ThemePreference } from '@/utils/theme'
 
-export type { ThemeMode, ThemePreference }
-
 type ThemeState = {
   preference: ThemePreference
   setPreference: (preference: ThemePreference) => void

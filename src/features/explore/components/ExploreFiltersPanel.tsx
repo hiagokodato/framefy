@@ -3,12 +3,13 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { FilterSelect } from '@/components/ui/filter-select'
+import { InlineError } from '@/components/ui/inline-error'
 import { GenreChips } from '@/features/explore/components/GenreChips'
 import type { ExploreFilters } from '@/features/explore/lib/exploreParams'
 import { MyProvidersPicker } from '@/features/streaming/components/MyProvidersPicker'
+import { useActiveProviderIds } from '@/hooks/useActiveProviderIds'
 import { useMovieGenres } from '@/hooks/useMovieGenres'
 import { cn } from '@/lib/utils'
-import { MIN_RATING_OPTIONS } from '@/types/tmdb/discover'
 
 type ExploreFiltersPanelProps = {
   filters: ExploreFilters
@@ -16,13 +17,27 @@ type ExploreFiltersPanelProps = {
   onClear: () => void
 }
 
-const currentYear = new Date().getFullYear()
-const YEAR_OPTIONS = Array.from({ length: currentYear - 1969 }, (_, i) => currentYear - i)
+const FIRST_YEAR = 1970
+const CURRENT_YEAR = new Date().getFullYear()
+const YEAR_OPTIONS = Array.from(
+  { length: CURRENT_YEAR - FIRST_YEAR + 1 },
+  (_, index) => CURRENT_YEAR - index,
+)
+
+const MIN_RATING_OPTIONS = [
+  { value: 0, label: 'Todas' },
+  { value: 6, label: '6+' },
+  { value: 7, label: '7+' },
+  { value: 8, label: '8+' },
+]
 
 export function ExploreFiltersPanel({ filters, onChange, onClear }: ExploreFiltersPanelProps) {
-  const { data: genres = [], isLoading } = useMovieGenres()
+  const { data: genres = [], isLoading, isError, refetch } = useMovieGenres()
   const [isOpen, setIsOpen] = useState(false)
-  const hiddenCount = [filters.year, filters.minRating, filters.onlyMine].filter(Boolean).length
+  const isFilteringByProvider = useActiveProviderIds(filters.onlyMine).length > 0
+  const hiddenCount = [filters.year, filters.minRating, isFilteringByProvider].filter(
+    Boolean,
+  ).length
   const hasActiveFilters = filters.genreIds.length > 0 || hiddenCount > 0
 
   const toggleGenre = (genreId: number) => {
@@ -40,12 +55,16 @@ export function ExploreFiltersPanel({ filters, onChange, onClear }: ExploreFilte
         <h2 id="genres-title" className="mb-2.5 text-sm font-medium text-muted">
           Gêneros
         </h2>
-        <GenreChips
-          genres={genres}
-          selectedIds={filters.genreIds}
-          onToggle={toggleGenre}
-          isLoading={isLoading}
-        />
+        {isError ? (
+          <InlineError message="Os gêneros não carregaram." onRetry={() => void refetch()} />
+        ) : (
+          <GenreChips
+            genres={genres}
+            selectedIds={filters.genreIds}
+            onToggle={toggleGenre}
+            isLoading={isLoading}
+          />
+        )}
       </section>
 
       {filters.upcoming ? null : (

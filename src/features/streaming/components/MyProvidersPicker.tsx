@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 
+import { InlineError } from '@/components/ui/inline-error'
 import { useStreamingProviders } from '@/hooks/useStreamingProviders'
 import { cn } from '@/lib/utils'
 import { useMyProvidersStore } from '@/stores/myProvidersStore'
@@ -16,7 +17,7 @@ type MyProvidersPickerProps = {
 }
 
 export function MyProvidersPicker({ onlyMine, onOnlyMineChange }: MyProvidersPickerProps) {
-  const { data: providers = [], isLoading, isError } = useStreamingProviders()
+  const { data: providers = [], isLoading, isError, refetch } = useStreamingProviders()
   const { ids, toggle } = useMyProvidersStore()
   const [showAll, setShowAll] = useState(false)
 
@@ -33,11 +34,17 @@ export function MyProvidersPicker({ onlyMine, onOnlyMineChange }: MyProvidersPic
       <h2 id="my-providers-title" className="text-sm font-medium text-muted">
         Meus streamings
       </h2>
-      <p className="mt-1 text-pretty text-[15px]">
-        {isError
-          ? 'Não foi possível carregar a lista de streamings.'
-          : selectedNames.join(', ') || 'Marque os que você assina.'}
-      </p>
+      {isError ? (
+        <InlineError
+          message="A lista de streamings não carregou."
+          onRetry={() => void refetch()}
+          className="mt-1 text-[15px]"
+        />
+      ) : (
+        <p className="mt-1 text-pretty text-[15px]">
+          {selectedNames.join(', ') || 'Marque os que você assina.'}
+        </p>
+      )}
 
       <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2.5">
         {isLoading

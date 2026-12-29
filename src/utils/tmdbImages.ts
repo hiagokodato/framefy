@@ -1,3 +1,5 @@
+import { TMDB_IMAGE_BASE_URL } from '@/utils/env'
+
 export type TmdbImageSize =
   | 'w92'
   | 'w154'
@@ -9,12 +11,10 @@ export type TmdbImageSize =
   | 'w1280'
   | 'original'
 
-const IMAGE_BASE = import.meta.env.VITE_TMDB_IMAGE_BASE_URL?.trim() || 'https://image.tmdb.org/t/p'
-
 export function getTmdbImageUrl(
   path: string | null | undefined,
   size: TmdbImageSize = 'w500',
 ): string | null {
   if (!path) return null
-  return `${IMAGE_BASE}/${size}${path}`
+  return `${TMDB_IMAGE_BASE_URL}/${size}${path}`
 }

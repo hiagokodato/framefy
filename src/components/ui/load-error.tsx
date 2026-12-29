@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { TmdbApiError } from '@/services/tmdb'
+import { toTmdbApiError } from '@/services/tmdb'
 
 type LoadErrorProps = {
   title: string
@@ -13,9 +13,7 @@ export function LoadError({ title, error, onRetry, className }: LoadErrorProps) 
   return (
     <div role="alert" className={cn('max-w-xl', className)}>
       <h2 className="display text-3xl">{title}</h2>
-      <p className="mt-2 text-muted">
-        {error instanceof TmdbApiError ? error.message : 'Tente de novo em alguns minutos.'}
-      </p>
+      <p className="mt-2 text-muted">{toTmdbApiError(error).message}</p>
       <Button className="mt-5" onClick={onRetry}>
         Tentar de novo
       </Button>

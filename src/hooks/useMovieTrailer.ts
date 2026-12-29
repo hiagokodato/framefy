@@ -8,7 +8,8 @@ import { fetchOriginalVideos } from '@/services/tmdb'
 const LOADED_LANGUAGES = ['pt', 'en']
 
 export function useMovieTrailer(movieId: number) {
-  const { data: movie, isLoading } = useMovieDetails({ movieId })
+  const details = useMovieDetails(movieId)
+  const movie = details.data
   const videos = movie?.videos?.results
   const inPortuguese = pickTrailer(videos, 'pt')
 
@@ -20,11 +21,12 @@ export function useMovieTrailer(movieId: number) {
         : skipToken,
   })
 
-  return {
-    trailer:
-      inPortuguese ??
-      pickTrailer(original.data, movie?.original_language) ??
-      pickTrailer(videos, 'en'),
-    isLoading: isLoading || original.isLoading,
-  }
+  if (details.isLoading || original.isLoading) return { trailer: undefined, isLoading: true }
+
+  const trailer =
+    inPortuguese ??
+    pickTrailer(original.data, movie?.original_language) ??
+    pickTrailer(videos, 'en')
+
+  return { trailer, isLoading: false }
 }

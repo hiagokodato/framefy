@@ -10,7 +10,7 @@ import type { MovieDetails } from '@/types/tmdb/movie'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 
-vi.mock('@/services/tmdb/client', () => ({ getTmdbClient: () => ({ get }) }))
+vi.mock('@/services/tmdb/client', () => ({ tmdbClient: { get } }))
 
 describe('fetchNowPlayingMovies', () => {
   beforeEach(() => {

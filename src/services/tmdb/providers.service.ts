@@ -1,4 +1,4 @@
-import { getTmdbClient } from '@/services/tmdb/client'
+import { tmdbClient } from '@/services/tmdb/client'
 import type { WatchProvider, WatchProviderListResponse } from '@/types/tmdb/provider'
 
 export const WATCH_REGION = 'BR'
@@ -6,7 +6,7 @@ export const WATCH_REGION = 'BR'
 const STORE_ONLY_PROVIDER_IDS = new Set([2, 3, 10, 68, 192])
 
 export async function fetchStreamingProviders(): Promise<WatchProvider[]> {
-  const { data } = await getTmdbClient().get<WatchProviderListResponse>('/watch/providers/movie', {
+  const { data } = await tmdbClient.get<WatchProviderListResponse>('/watch/providers/movie', {
     params: { watch_region: WATCH_REGION },
   })
 

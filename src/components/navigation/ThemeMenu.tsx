@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useThemeMode } from '@/hooks/useThemeMode'
-import { useThemeStore, type ThemePreference } from '@/stores/themeStore'
+import { useThemeStore } from '@/stores/themeStore'
+import type { ThemePreference } from '@/utils/theme'
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
   { value: 'light', label: 'Claro', icon: Sun },

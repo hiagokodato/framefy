@@ -94,15 +94,14 @@ export const MOODS: MoodDefinition[] = [
   },
 ]
 
-export const DEFAULT_MOOD_ID: MoodId = 'happy'
+export const DEFAULT_MOOD = MOODS[0]
 
-const moodById = new Map(MOODS.map((mood) => [mood.id, mood]))
+const moodById = new Map<string, MoodDefinition>(MOODS.map((mood) => [mood.id, mood]))
 
 export function getMoodById(id: string | null | undefined): MoodDefinition | undefined {
-  if (!id) return undefined
-  return moodById.get(id as MoodId)
+  return id ? moodById.get(id) : undefined
 }
 
 export function isMoodId(value: string): value is MoodId {
-  return moodById.has(value as MoodId)
+  return moodById.has(value)
 }

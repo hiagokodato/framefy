@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion'
 import { Dices } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { movieKeys } from '@/features/movies/queryKeys'
@@ -23,7 +23,12 @@ import { formatCount } from '@/utils/movie'
 import { RouletteReel } from './RouletteReel'
 import { RouletteResult } from './RouletteResult'
 
-export function RouletteGame({ movies }: { movies: SavedMovie[] }) {
+type RouletteGameProps = {
+  movies: SavedMovie[]
+  fallback: ReactNode
+}
+
+export function RouletteGame({ movies, fallback }: RouletteGameProps) {
   const queryClient = useQueryClient()
   const prefersReducedMotion = useReducedMotion()
   const { winner, setWinner } = useRouletteStore()
@@ -36,7 +41,8 @@ export function RouletteGame({ movies }: { movies: SavedMovie[] }) {
 
   useEffect(() => () => animationRef.current?.stop(), [])
 
-  const items = reel ?? buildIdleReel(movies, winner ?? movies[0])
+  const center = winner ?? movies.at(0)
+  const items = reel ?? (center ? buildIdleReel(movies, center) : [])
 
   const scrollTo = (element: HTMLElement | null) => {
     element?.scrollIntoView({
@@ -80,31 +86,35 @@ export function RouletteGame({ movies }: { movies: SavedMovie[] }) {
 
   return (
     <>
-      <section
-        ref={reelRef}
-        aria-label="Roleta"
-        className="dark curtain flex-1 scroll-mt-16 pb-10 text-fg"
-      >
-        <RouletteReel items={items} x={x} />
-        <div className="mt-3 flex flex-col items-center gap-3">
-          <Button
-            size="lg"
-            variant="inverted"
-            aria-disabled={isSpinning}
-            onClick={spin}
-            className="min-w-56 aria-disabled:pointer-events-none aria-disabled:opacity-60"
-          >
-            <Dices className="size-5" />
-            {isSpinning ? 'Sorteando…' : winner ? 'Sortear de novo' : 'Sortear'}
-          </Button>
-          <p className="text-sm text-fg/85">
-            {formatCount(movies.length, 'filme', 'filmes')} na roleta
+      {movies.length > 0 ? (
+        <section
+          ref={reelRef}
+          aria-label="Roleta"
+          className="dark curtain flex-1 scroll-mt-16 pb-10 text-fg"
+        >
+          <RouletteReel items={items} x={x} />
+          <div className="mt-3 flex flex-col items-center gap-3">
+            <Button
+              size="lg"
+              variant="inverted"
+              aria-disabled={isSpinning}
+              onClick={spin}
+              className="min-w-56 aria-disabled:pointer-events-none aria-disabled:opacity-60"
+            >
+              <Dices className="size-5" />
+              {isSpinning ? 'Sorteando…' : winner ? 'Sortear de novo' : 'Sortear'}
+            </Button>
+            <p className="text-sm text-fg/85">
+              {formatCount(movies.length, 'filme', 'filmes')} na roleta
+            </p>
+          </div>
+          <p role="status" className="sr-only">
+            {!isSpinning && winner ? `Filme sorteado: ${winner.title}` : ''}
           </p>
-        </div>
-        <p role="status" className="sr-only">
-          {!isSpinning && winner ? `Filme sorteado: ${winner.title}` : ''}
-        </p>
-      </section>
+        </section>
+      ) : (
+        fallback
+      )}
 
       <div className={cn('transition-opacity', isSpinning && 'opacity-40')}>
         {winner ? <RouletteResult key={winner.id} ref={resultRef} movie={winner} /> : null}

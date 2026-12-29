@@ -4,5 +4,3 @@ export type PaginatedResponse<T> = {
   total_pages: number
   total_results: number
 }
-
-export type TrendingTimeWindow = 'day' | 'week'

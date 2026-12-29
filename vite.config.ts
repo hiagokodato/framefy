@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => {
           manualChunks: (id) => {
             if (!id.includes('node_modules')) return undefined
             if (id.includes('/react/') || id.includes('/react-dom/')) return 'react'
-            if (id.includes('/react-router-dom/')) return 'router'
+            if (id.includes('/react-router')) return 'router'
             if (id.includes('/@tanstack/react-query/')) return 'query'
             if (id.includes('/framer-motion/')) return 'motion'
             if (

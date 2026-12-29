@@ -3,15 +3,13 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { DiaryDialog } from '@/features/diary/components/DiaryDialog'
+import { useIsWatched } from '@/hooks/useIsWatched'
 import { cn } from '@/lib/utils'
-import { useDiaryStore } from '@/stores/diaryStore'
 import type { SaveableMovie } from '@/types/saved-movie'
 
 export function DiaryButton({ movie }: { movie: SaveableMovie }) {
   const [isOpen, setIsOpen] = useState(false)
-  const isWatched = useDiaryStore((state) =>
-    state.entries.some((entry) => entry.movie.id === movie.id),
-  )
+  const isWatched = useIsWatched(movie.id)
 
   return (
     <>

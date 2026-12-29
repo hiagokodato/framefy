@@ -1,13 +1,4 @@
-export type TmdbEnvConfig = {
-  baseURL: string
-  language: string
-  imageBaseURL: string
-}
+export const TMDB_LANGUAGE = import.meta.env.VITE_TMDB_LANGUAGE?.trim() || 'pt-BR'
 
-export function getTmdbEnv(): TmdbEnvConfig {
-  return {
-    baseURL: '/api/tmdb',
-    language: import.meta.env.VITE_TMDB_LANGUAGE?.trim() || 'pt-BR',
-    imageBaseURL: import.meta.env.VITE_TMDB_IMAGE_BASE_URL?.trim() || 'https://image.tmdb.org/t/p',
-  }
-}
+export const TMDB_IMAGE_BASE_URL =
+  import.meta.env.VITE_TMDB_IMAGE_BASE_URL?.trim() || 'https://image.tmdb.org/t/p'

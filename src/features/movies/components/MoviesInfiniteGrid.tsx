@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { useMemo, useRef, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/ui/inline-error'
 import { LoadError } from '@/components/ui/load-error'
 import { MovieCard } from '@/features/movies/components/MovieCard'
 import { MovieCardSkeleton } from '@/features/movies/components/MovieCardSkeleton'
@@ -27,7 +28,7 @@ export function MoviesInfiniteGrid({
   formatTotal = (total) => formatCount(total, 'filme', 'filmes'),
 }: MoviesInfiniteGridProps) {
   const { data, isLoading, isError, error, refetch } = query
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const movies = useMemo(() => {
     const results = data?.pages.flatMap((page) => page.results) ?? []
@@ -36,8 +37,7 @@ export function MoviesInfiniteGrid({
 
   useInfiniteScrollTrigger({
     targetRef: loadMoreRef,
-    enabled: hasNextPage,
-    isLoading: isFetchingNextPage,
+    enabled: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
     onLoadMore: fetchNextPage,
   })
 
@@ -62,6 +62,8 @@ export function MoviesInfiniteGrid({
 
   if (movies.length === 0 && !hasNextPage) return emptyState
 
+  const hasNextPageFailed = isFetchNextPageError && !isFetchingNextPage
+
   return (
     <div>
       <p className="mb-4 text-sm text-muted">{formatTotal(data?.pages[0].total_results ?? 0)}</p>
@@ -74,7 +76,13 @@ export function MoviesInfiniteGrid({
       </div>
 
       <div ref={loadMoreRef} className="flex justify-center pt-12">
-        {hasNextPage ? (
+        {hasNextPageFailed ? (
+          <InlineError
+            message="Os próximos filmes não carregaram."
+            onRetry={() => void fetchNextPage()}
+          />
+        ) : null}
+        {hasNextPage && !hasNextPageFailed ? (
           <Button disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
             {isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : null}
             {isFetchingNextPage ? 'Carregando…' : 'Carregar mais filmes'}

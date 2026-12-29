@@ -11,20 +11,17 @@ import {
 const parse = (query: string) => parseExploreSearchParams(new URLSearchParams(query))
 
 describe('parseExploreSearchParams', () => {
-  it('starts with no filters, the most popular first, on page 1', () => {
-    expect(parse('')).toEqual({ genreIds: [], sortBy: DEFAULT_SORT, onlyMine: false, page: 1 })
+  it('starts with no filters, the most popular first', () => {
+    expect(parse('')).toEqual({ genreIds: [], sortBy: DEFAULT_SORT, onlyMine: false })
   })
 
   it('reads every filter of the released tab', () => {
-    expect(
-      parse('genres=28,12&year=2020&minRating=7&sort=vote_average.desc&mine=1&page=3'),
-    ).toEqual({
+    expect(parse('genres=28,12&year=2020&minRating=7&sort=vote_average.desc&mine=1')).toEqual({
       genreIds: [28, 12],
       year: 2020,
       minRating: 7,
       sortBy: 'vote_average.desc',
       onlyMine: true,
-      page: 3,
     })
   })
 
@@ -32,8 +29,8 @@ describe('parseExploreSearchParams', () => {
     expect(parse('genres=28,abc,-5,0,,12').genreIds).toEqual([28, 12])
   })
 
-  it('ignores a year, rating or page that is not a positive number', () => {
-    expect(parse('year=abc&minRating=-1&page=0')).toEqual(parse(''))
+  it('ignores a year or rating that is not a positive number', () => {
+    expect(parse('year=abc&minRating=-1')).toEqual(parse(''))
   })
 
   it('falls back to the default order when the order is unknown', () => {
@@ -47,16 +44,14 @@ describe('parseExploreSearchParams', () => {
 
   it('keeps only the genres and the order on the upcoming tab', () => {
     expect(
-      parse('tab=upcoming&genres=27&sort=release_date.asc&year=2020&minRating=7&mine=1&page=2'),
+      parse('tab=upcoming&genres=27&sort=release_date.asc&year=2020&minRating=7&mine=1'),
     ).toEqual({ genreIds: [27], sortBy: 'release_date.asc', upcoming: true })
   })
 })
 
 describe('buildExploreSearchParams', () => {
   it('writes nothing for the default filters', () => {
-    expect(
-      buildExploreSearchParams({ genreIds: [], sortBy: DEFAULT_SORT, page: 1 }).toString(),
-    ).toBe('')
+    expect(buildExploreSearchParams({ genreIds: [], sortBy: DEFAULT_SORT }).toString()).toBe('')
   })
 
   it('writes the upcoming tab and what is chosen on it', () => {
@@ -76,9 +71,8 @@ describe('buildExploreSearchParams', () => {
       minRating: 7,
       sortBy: 'vote_average.desc',
       onlyMine: true,
-      page: 3,
     },
-    { genreIds: [], sortBy: DEFAULT_SORT, onlyMine: false, page: 1 },
+    { genreIds: [], sortBy: DEFAULT_SORT, onlyMine: false },
     { genreIds: [27], sortBy: 'release_date.asc', upcoming: true },
   ])('writes filters that read back the same: %o', (filters) => {
     expect(parseExploreSearchParams(buildExploreSearchParams(filters))).toEqual(filters)

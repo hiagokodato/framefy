@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/ui/inline-error'
 import { MovieCard } from '@/features/movies/components/MovieCard'
 import { MovieCardSkeleton } from '@/features/movies/components/MovieCardSkeleton'
 import { MovieRow } from '@/features/movies/components/MovieRow'
@@ -27,12 +27,11 @@ export function MovieCarouselSection({
     return (
       <section className="container-page">
         <h2 className="display text-3xl lg:text-4xl">{title}</h2>
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-muted">
-          <p>Esta seção não carregou.</p>
-          <Button size="sm" onClick={onRetry}>
-            Tentar de novo
-          </Button>
-        </div>
+        <InlineError
+          message="Esta seção não carregou."
+          onRetry={onRetry}
+          className="mt-4 text-muted"
+        />
       </section>
     )
   }

@@ -2,8 +2,7 @@ import { Search } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { Input } from '@/components/ui/input'
-
-const SEARCH_DELAY_MS = 350
+import { SEARCH_DELAY_MS } from '@/features/search/lib/searchSettings'
 
 type SearchFieldProps = {
   initialQuery: string

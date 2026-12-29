@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getToday, getTomorrow, parseLocalDate } from '@/utils/date'
+import { getToday, getTomorrow, isIsoDate, parseLocalDate } from '@/utils/date'
 
 // The tests run in Brazil's time zone (vite.config.ts), where 22:30 is already the next day in UTC.
 
@@ -12,6 +12,19 @@ describe('parseLocalDate', () => {
       2024, 2, 10, 0,
     ])
   })
+})
+
+describe('isIsoDate', () => {
+  it.each(['2024-02-29', '1999-12-31', '2018-11-04'])('accepts %s', (date) => {
+    expect(isIsoDate(date)).toBe(true)
+  })
+
+  it.each(['2024-02-31', '2023-02-29', '2024-99-99', '2024-1-5', 'NaN-NaN-NaN', ''])(
+    'refuses %o, which is not a day of the calendar',
+    (date) => {
+      expect(isIsoDate(date)).toBe(false)
+    },
+  )
 })
 
 describe('getToday and getTomorrow', () => {

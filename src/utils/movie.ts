@@ -1,9 +1,14 @@
 import { parseLocalDate } from '@/utils/date'
 
 const MAX_COUNT = 10_000
+const LONG_TITLE_LENGTH = 24
 
 export function getReleaseYear(releaseDate: string | undefined): string | null {
   return releaseDate?.slice(0, 4) || null
+}
+
+export function isLongTitle(title: string): boolean {
+  return title.length > LONG_TITLE_LENGTH
 }
 
 export function formatReleaseDate(

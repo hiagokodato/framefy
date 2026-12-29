@@ -20,8 +20,9 @@ type RouletteResultProps = {
   ref: Ref<HTMLElement>
 }
 
-export function RouletteResult({ movie, ref }: RouletteResultProps) {
-  const { data: details } = useMovieDetails({ movieId: movie.id })
+export function RouletteResult({ movie: savedMovie, ref }: RouletteResultProps) {
+  const { data: details } = useMovieDetails(savedMovie.id)
+  const movie = details ?? savedMovie
   const poster = getTmdbImageUrl(movie.poster_path, 'w500')
 
   return (

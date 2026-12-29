@@ -177,8 +177,8 @@ describe('parseBackupFile', () => {
     expect(parsed.data.favorites[0]).toMatchObject({ poster_path: null, backdrop_path: null })
   })
 
-  it.each(['28/12/2026', '2026-12-28T00:00:00Z', '2026-1-5'])(
-    'drops the release date %s, which is not in the YYYY-MM-DD format',
+  it.each(['28/12/2026', '2026-12-28T00:00:00Z', '2026-1-5', '2026-02-31'])(
+    'drops the release date %s, which is not a day in the YYYY-MM-DD format',
     (date) => {
       const parsed = parseValid(
         backupText({ favorites: [{ id: 1, title: 'Filme', release_date: date }] }),
@@ -220,11 +220,15 @@ describe('parseBackupFile', () => {
   it('keeps diary entries without a valid watch date, as undated', () => {
     const parsed = parseValid(
       backupText({
-        diary: [diaryEntry(1, { watchedOn: null }), { ...diaryEntry(2), watchedOn: 'ontem' }],
+        diary: [
+          diaryEntry(1, { watchedOn: null }),
+          diaryEntry(2, { watchedOn: 'ontem' }),
+          diaryEntry(3, { watchedOn: '2024-99-99' }),
+        ],
       }),
     )
 
-    expect(parsed.data.diary.map((entry) => entry.watchedOn)).toEqual([null, null])
+    expect(parsed.data.diary.map((entry) => entry.watchedOn)).toEqual([null, null, null])
     expect(parsed.skipped).toBe(0)
   })
 

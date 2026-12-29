@@ -1,5 +1,6 @@
 import type { MovieCredits } from '@/types/tmdb/credits'
 import type { PaginatedResponse } from '@/types/tmdb/common'
+import type { Genre } from '@/types/tmdb/genre'
 import type { MovieWatchProvidersResponse, WatchOptions } from '@/types/tmdb/provider'
 import type { MovieVideosResponse } from '@/types/tmdb/video'
 
@@ -19,11 +20,6 @@ export type Movie = {
   genre_ids: number[]
 }
 
-export type Genre = {
-  id: number
-  name: string
-}
-
 export type MovieDetails = Movie & {
   genres: Genre[]
   runtime: number | null
@@ -40,11 +36,6 @@ export type MovieSummary = {
   runtime: number | null
   genreIds: number[]
   watchOptions?: WatchOptions
-}
-
-export type MovieListParams = {
-  page?: number
-  region?: string
 }
 
 export type MovieReleaseDatesResponse = {

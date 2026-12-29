@@ -21,7 +21,7 @@ export function serviceWorker(templatePath: string): Plugin {
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir)
     },
-    closeBundle() {
+    writeBundle() {
       const files = listFiles(outDir).filter(
         (file) =>
           file !== OUTPUT_FILE && !file.endsWith('.map') && !path.basename(file).startsWith('.'),

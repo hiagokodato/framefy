@@ -12,7 +12,7 @@ import type { Movie } from '@/types/tmdb/movie'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 
-vi.mock('@/services/tmdb/client', () => ({ getTmdbClient: () => ({ get }) }))
+vi.mock('@/services/tmdb/client', () => ({ tmdbClient: { get } }))
 
 function page(results: Movie[], overrides: Partial<PaginatedResponse<Movie>> = {}) {
   return { page: 1, results, total_pages: 1, total_results: results.length, ...overrides }

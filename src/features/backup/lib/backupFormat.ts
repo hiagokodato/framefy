@@ -2,6 +2,7 @@ import { MAX_NOTE_LENGTH } from '@/features/diary/lib/diaryEntries'
 import { RATING_STEPS } from '@/features/diary/lib/rating'
 import type { DiaryEntry } from '@/types/diary'
 import type { SavedMovie } from '@/types/saved-movie'
+import { isIsoDate } from '@/utils/date'
 
 export const BACKUP_VERSION = 1
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
@@ -35,7 +36,6 @@ const NEWER_VERSION: ParsedBackup = {
   error: 'Este backup é de uma versão mais nova do Framefy. Recarregue a página e tente de novo.',
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const IMAGE_PATH = /^\/[\w.-]+$/
 
 export function createBackupFile(data: DeviceData, exportedAt: Date): BackupFile {
@@ -173,7 +173,7 @@ function parseImagePath(value: unknown): string | null {
 }
 
 function parseDate(value: unknown): string | null {
-  return typeof value === 'string' && ISO_DATE.test(value) ? value : null
+  return typeof value === 'string' && isIsoDate(value) ? value : null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

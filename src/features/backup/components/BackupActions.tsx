@@ -2,55 +2,17 @@ import { Download, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import {
-  createBackupFile,
-  getBackupFileName,
-  MAX_BACKUP_BYTES,
-  parseBackupFile,
-  type DeviceDataCounts,
-} from '@/features/backup/lib/backupFormat'
-import {
-  readDeviceData,
-  restoreToDevice,
-  useDeviceDataCounts,
-} from '@/features/backup/lib/deviceData'
+import { createBackupFile, getBackupFileName } from '@/features/backup/lib/backupFormat'
+import { readDeviceData, useDeviceDataCounts } from '@/features/backup/lib/deviceData'
 import { downloadJson } from '@/features/backup/lib/downloadJson'
+import { restoreBackup, type BackupMessage } from '@/features/backup/lib/restoreBackup'
 import { getToday } from '@/utils/date'
-import { formatCount } from '@/utils/movie'
-
-type Message = { kind: 'success' | 'error'; text: string }
-
-const listFormat = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
-
-function describeRestore(added: DeviceDataCounts, skipped: number): string {
-  const parts: string[] = []
-  if (added.favorites) parts.push(`+${formatCount(added.favorites, 'favorito', 'favoritos')}`)
-  if (added.watchlist) {
-    parts.push(`+${formatCount(added.watchlist, 'filme na Minha lista', 'filmes na Minha lista')}`)
-  }
-  if (added.diary)
-    parts.push(`+${formatCount(added.diary, 'sessão no diário', 'sessões no diário')}`)
-  if (added.providers) parts.push(`+${formatCount(added.providers, 'streaming', 'streamings')}`)
-
-  const result =
-    parts.length > 0
-      ? `Backup restaurado: ${listFormat.format(parts)}.`
-      : 'Backup lido. Tudo o que ele tem já estava neste aparelho.'
-  if (skipped === 0) return result
-
-  const skippedText = formatCount(
-    skipped,
-    'item com problema ficou de fora.',
-    'itens com problema ficaram de fora.',
-  )
-  return `${result} ${skippedText}`
-}
 
 export function BackupActions({ className }: { className?: string }) {
   const counts = useDeviceDataCounts()
   const isEmpty = Object.values(counts).every((count) => count === 0)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, setMessage] = useState<BackupMessage | null>(null)
 
   const handleDownload = () => {
     const fileName = getBackupFileName(getToday())
@@ -65,32 +27,7 @@ export function BackupActions({ className }: { className?: string }) {
     const input = event.currentTarget
     const file = input.files?.[0]
     input.value = ''
-    if (!file) return
-
-    if (file.size > MAX_BACKUP_BYTES) {
-      setMessage({
-        kind: 'error',
-        text: 'Este arquivo é grande demais para ser um backup do Framefy.',
-      })
-      return
-    }
-
-    let text: string
-    try {
-      text = await file.text()
-    } catch {
-      setMessage({ kind: 'error', text: 'Não foi possível ler o arquivo. Tente de novo.' })
-      return
-    }
-
-    const parsed = parseBackupFile(text)
-    if (!parsed.ok) {
-      setMessage({ kind: 'error', text: parsed.error })
-      return
-    }
-
-    const added = restoreToDevice(parsed.data)
-    setMessage({ kind: 'success', text: describeRestore(added, parsed.skipped) })
+    if (file) setMessage(await restoreBackup(file))
   }
 
   return (

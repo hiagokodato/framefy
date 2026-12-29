@@ -4,8 +4,7 @@ import { useLocation, useNavigationType, useSearchParams } from 'react-router-do
 import { SearchField } from '@/features/search/components/SearchField'
 import { SearchResults } from '@/features/search/components/SearchResults'
 import { SearchSuggestions } from '@/features/search/components/SearchSuggestions'
-
-const MIN_QUERY_LENGTH = 2
+import { MIN_QUERY_LENGTH } from '@/features/search/lib/searchSettings'
 
 export function SearchPage() {
   const [params, setSearchParams] = useSearchParams()

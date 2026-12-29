@@ -1,27 +1,38 @@
 import { motion, MotionConfig } from 'framer-motion'
-import { Suspense, useState } from 'react'
+import { Suspense, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 
 import { AppNavbar } from '@/components/navigation/AppNavbar'
 import { MobileNavDrawer } from '@/components/navigation/MobileNavDrawer'
 import { useThemeMode } from '@/hooks/useThemeMode'
+import { applyThemeClass } from '@/utils/theme'
 
 export function RootLayout() {
-  useThemeMode()
-  const { pathname } = useLocation()
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const themeMode = useThemeMode()
+  const { key, pathname } = useLocation()
+  const [menuLocationKey, setMenuLocationKey] = useState<string | null>(null)
+  const isMenuOpen = menuLocationKey === key
+  const mainRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => applyThemeClass(themeMode), [themeMode])
+
+  const skipToContent = (event: MouseEvent) => {
+    event.preventDefault()
+    mainRef.current?.focus()
+  }
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="overflow-x-clip">
         <a
           href="#main"
+          onClick={skipToContent}
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-card focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold"
         >
           Pular para o conteúdo
         </a>
-        <AppNavbar onOpenMobileNav={() => setMobileNavOpen(true)} />
-        <MobileNavDrawer open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+        <AppNavbar onOpenMobileNav={() => setMenuLocationKey(key)} />
+        {isMenuOpen ? <MobileNavDrawer onClose={() => setMenuLocationKey(null)} /> : null}
 
         <Suspense
           fallback={
@@ -31,9 +42,11 @@ export function RootLayout() {
           }
         >
           <motion.main
+            ref={mainRef}
             id="main"
             key={pathname}
-            className="flex min-h-[calc(100dvh-4rem)] flex-col"
+            tabIndex={-1}
+            className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col outline-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}

@@ -1,4 +1,3 @@
-export { getTmdbClient } from './client'
 export { TmdbApiError, toTmdbApiError } from './errors'
 export {
   discoverMovies,
@@ -7,6 +6,7 @@ export {
   PREMIERE_TYPES,
 } from './discover.service'
 export { filterPage } from './filterPage'
+export { getNextPage } from './getNextPage'
 export { fetchStreamingProviders, WATCH_REGION } from './providers.service'
 export {
   fetchMovieDetails,

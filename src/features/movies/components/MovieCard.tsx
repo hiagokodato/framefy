@@ -3,23 +3,21 @@ import { Link } from 'react-router-dom'
 
 import { MovieSaveActions } from '@/features/library/components/MovieSaveActions'
 import { Rating } from '@/features/movies/components/Rating'
+import { useIsWatched } from '@/hooks/useIsWatched'
 import { cn } from '@/lib/utils'
-import { useDiaryStore } from '@/stores/diaryStore'
-import type { Movie } from '@/types/tmdb/movie'
+import type { SaveableMovie } from '@/types/saved-movie'
 import { formatReleaseDate, getReleaseYear, isUnreleased } from '@/utils/movie'
 import { getTmdbImageUrl } from '@/utils/tmdbImages'
 
 type MovieCardProps = {
-  movie: Movie
+  movie: SaveableMovie
   className?: string
   priority?: boolean
 }
 
 export function MovieCard({ movie, className, priority = false }: MovieCardProps) {
   const poster = getTmdbImageUrl(movie.poster_path, 'w342')
-  const isWatched = useDiaryStore((state) =>
-    state.entries.some((entry) => entry.movie.id === movie.id),
-  )
+  const isWatched = useIsWatched(movie.id)
 
   return (
     <article className={cn('group relative', className)}>
